@@ -1,0 +1,56 @@
+# The dashboard and the radar, on this machine only. From the repository's root:
+#   export QR_API_TOKEN=$(openssl rand -hex 32)
+#   docker compose -f docker/docker-compose.yml up --build
+name: holdout
+
+x-holdout: &holdout
+  image: holdout:local
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: [data:/data]
+
+services:
+  app:
+    <<: *holdout
+    command: [app, serve, --host, 0.0.0.0]
+    ports: ["127.0.0.1:8000:8000"] # not on your network: put a TLS proxy in front if you need it there
+    environment:
+      QR_API_TOKEN: ${QR_API_TOKEN:?set it first, for example with openssl rand -hex 32}
+      QR_EXECUTION__MODE: ${QR_EXECUTION__MODE:-SHADOW}
+
+  radar:
+    <<: *holdout
+    command: [radar, start]
+    environment:
+      QR_RADAR__SYNTHESIZER: ${QR_RADAR__SYNTHESIZER:-rules}
+      QR_RADAR__LLM__PROVIDER: ${QR_RADAR__LLM__PROVIDER:-}
+      QR_RADAR__LLM__BASE_URL: ${QR_RADAR__LLM__BASE_URL:-}
+      QR_RADAR__LLM__MODEL: ${QR_RADAR__LLM__MODEL:-}
+      QR_DATA__SEC_IDENTITY: ${QR_DATA__SEC_IDENTITY:-}
+    healthcheck:
+      test: ["CMD", "quantradar", "radar", "status"]
+      interval: 5m
+      timeout: 30s
+      start_period: 1m
+      retries: 3
+
+  ollama: # docker compose --profile llm up, then QR_RADAR__LLM__BASE_URL=http://ollama:11434
+    image: ollama/ollama:0.13.5
+    profiles: [llm]
+    restart: unless-stopped
+    volumes: [models:/root/.ollama]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+
+volumes:
+  data:
+  models:

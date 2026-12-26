@@ -1,0 +1,102 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/**/.env.*)",
+      "Read(/**/*.env)",
+      "Read(/**/.envrc)",
+      "Read(/secrets/**)",
+      "Read(~/.hermes/.env)",
+      "Edit(/**/.env)",
+      "Edit(/**/.env.*)",
+      "Edit(/**/*.env)",
+      "Edit(/**/.envrc)",
+      "Edit(/secrets/**)",
+      "Bash(quantradar trade live *)",
+      "Bash(quantradar kill-switch clear *)",
+      "Bash(uv run quantradar trade live *)",
+      "Bash(uv run quantradar kill-switch clear *)",
+      "Edit(/.claude/**)",
+      "Edit(/tests/_netguard.py)",
+      "Edit(~/.claude/**)",
+      "Edit(/tools/pytest-qr-netguard/**)",
+      "Edit(/tests/**/pytest.ini)",
+      "Edit(/tests/**/.pytest.ini)",
+      "Edit(/tests/**/pytest.toml)",
+      "Edit(/tests/**/.pytest.toml)",
+      "Edit(/tests/**/tox.ini)",
+      "Edit(/tests/**/setup.cfg)",
+      "Edit(/tests/**/pyproject.toml)",
+      "Edit(/tests/__init__.py)",
+      "Edit(/tests/__pycache__/**)",
+      "Edit(/pytest.ini)",
+      "Edit(/.pytest.ini)",
+      "Edit(/pytest.toml)",
+      "Edit(/.pytest.toml)",
+      "Edit(/tox.ini)",
+      "Edit(/setup.cfg)",
+      "Edit(/**/pytest.ini)",
+      "Edit(/**/.pytest.ini)",
+      "Edit(/**/pytest.toml)",
+      "Edit(/**/.pytest.toml)",
+      "Read(/**/.env.*.local)",
+      "Edit(/tests/__init__.*)",
+      "Edit(/tests/_netguard.*)",
+      "Edit(/.venv/**/qr_pytest_netguard*/**)",
+      "Edit(/.venv/**/*qr_pytest_netguard*.pth)",
+      "Bash(quantradar kill-switch -- clear *)",
+      "Bash(uv run quantradar kill-switch -- clear *)",
+      "Bash(script *quantradar*)",
+      "Edit(/scripts/lock_guardrails.sh)",
+      "Edit(/scripts/check_guardrails.py)",
+      "Edit(/**/KILL_SWITCH_ENGAGED)",
+      "Edit(/**/execution.db)",
+      "Edit(/**/audit.db)",
+      "Edit(/**/audit.jsonl)",
+      "Bash(rm *KILL_SWITCH_ENGAGED*)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(docker *)",
+      "Bash(uv add *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "-I",
+              "-S",
+              "-B",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_bash.py"
+            ],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "-I",
+              "-S",
+              "-B",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_write.py"
+            ],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

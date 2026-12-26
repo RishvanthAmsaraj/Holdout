@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "Side": {
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "title": "Side",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "FillEvent",
+      "default": "FillEvent",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "fees": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "default": "0",
+      "title": "Fees"
+    },
+    "fill_id": {
+      "title": "Fill Id",
+      "type": "string"
+    },
+    "liquidity": {
+      "default": "simulated",
+      "enum": [
+        "maker",
+        "taker",
+        "simulated"
+      ],
+      "title": "Liquidity",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "string"
+    },
+    "price": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Price"
+    },
+    "quantity": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Quantity"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "side": {
+      "$ref": "#/$defs/Side"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "symbol": {
+      "title": "Symbol",
+      "type": "string"
+    },
+    "ts_event": {
+      "format": "date-time",
+      "title": "Ts Event",
+      "type": "string"
+    },
+    "ts_ingest": {
+      "format": "date-time",
+      "title": "Ts Ingest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts_event",
+    "source",
+    "order_id",
+    "symbol",
+    "side",
+    "quantity",
+    "price"
+  ],
+  "title": "FillEvent",
+  "type": "object"
+}

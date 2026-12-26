@@ -1,0 +1,139 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "adjusted": {
+      "const": false,
+      "default": false,
+      "title": "Adjusted",
+      "type": "boolean"
+    },
+    "bar_end": {
+      "format": "date-time",
+      "title": "Bar End",
+      "type": "string"
+    },
+    "bar_start": {
+      "format": "date-time",
+      "title": "Bar Start",
+      "type": "string"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
+    "close": {
+      "exclusiveMinimum": 0,
+      "title": "Close",
+      "type": "number"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "MarketBarEvent",
+      "default": "MarketBarEvent",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "high": {
+      "exclusiveMinimum": 0,
+      "title": "High",
+      "type": "number"
+    },
+    "is_final": {
+      "default": true,
+      "title": "Is Final",
+      "type": "boolean"
+    },
+    "knowledge_ts": {
+      "format": "date-time",
+      "title": "Knowledge Ts",
+      "type": "string"
+    },
+    "low": {
+      "exclusiveMinimum": 0,
+      "title": "Low",
+      "type": "number"
+    },
+    "open": {
+      "exclusiveMinimum": 0,
+      "title": "Open",
+      "type": "number"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "symbol": {
+      "title": "Symbol",
+      "type": "string"
+    },
+    "timeframe": {
+      "title": "Timeframe",
+      "type": "string"
+    },
+    "ts_event": {
+      "format": "date-time",
+      "title": "Ts Event",
+      "type": "string"
+    },
+    "ts_ingest": {
+      "format": "date-time",
+      "title": "Ts Ingest",
+      "type": "string"
+    },
+    "venue": {
+      "default": "",
+      "title": "Venue",
+      "type": "string"
+    },
+    "volume": {
+      "minimum": 0,
+      "title": "Volume",
+      "type": "number"
+    }
+  },
+  "required": [
+    "ts_event",
+    "source",
+    "symbol",
+    "timeframe",
+    "bar_start",
+    "bar_end",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "knowledge_ts"
+  ],
+  "title": "MarketBarEvent",
+  "type": "object"
+}

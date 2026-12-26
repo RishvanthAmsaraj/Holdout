@@ -1,0 +1,45 @@
+# Strategy certification policy (SPEC 4.8). These are the built-in defaults (CertificationPolicy()); this file
+# documents them and is read only when a caller names it, never picked up from the working directory. Every
+# report and stored verdict carries the hash of the policy it was made under, and LIVE honours only verdicts
+# made under the default policy.
+#
+# FAIL: look-ahead audit fails (a target or an order price at any bar; a decision that uses something prepare kept
+# outside the features it returned; a run whose result depends on an earlier run in the same process: state
+# kept outside the strategy instance, on disk too), the event and vectorised paths
+# disagree, code whose version cannot be verified (the code, or data it reads, changed since its module was
+# loaded), zero or below-default costs, 24/7 bars certified as equity, a radar reader whose radar never changes
+# its target on some symbol, DSR below dsr_fail_below, PBO above pbo_fail_above, median out-of-sample net
+# Sharpe <= 0, or a sample shorter than the minimum track record.
+# WARN: DSR in [dsr_fail_below, dsr_pass_at), PBO in (pbo_pass_at, pbo_fail_above] or not computed, a regime with net
+# Sharpe below regime_sharpe_warn_below, fewer than min_trades_warn trades, a survivorship-biased universe, missing
+# data, the family or a member family evaluated on more than one dataset, a candidate (or a composite's member
+# configuration) no recorded search evaluated on these bars with the code as it is, trials on these bars whose returns
+# are not on record under the same costs, an extra column the strategy reads that only somebody's word stands behind,
+# decisions that rest on the level of prices adjusted for later splits and dividends, raw-target backtests on these
+# bars or bars overlapping them, a relative data directory behind the registry, perpetual-futures carry, a radar that
+# changes the target on fewer than radar_min_influence of some symbol's bars, a strategy no fresh process can rebuild
+# to check for state kept outside its instance, or the look-ahead audit not run (lookahead_cuts: 0) or not at every
+# bar (audit_bars).
+dsr_fail_below: 0.90
+dsr_pass_at: 0.95
+pbo_fail_above: 0.30
+pbo_pass_at: 0.20
+regime_sharpe_warn_below: -0.5
+regime_min_bars: 126
+min_trades_warn: 30
+mintrl_confidence: 0.95
+cpcv_groups: 6
+cpcv_test_groups: 2
+embargo_pct: 0.01
+pbo_partitions: 16
+# random cuts of the look-ahead audit, on top of the fixed ones (the first decision bar, the middle, the end, bars
+# 1, 10 and 100)
+lookahead_cuts: 2
+# the share of bars the radar must change, on every symbol (a radar reader)
+radar_min_influence: 0.01
+# symbols the look-ahead audit also perturbs one at a time (every symbol is perturbed together in every case)
+audit_max_symbols: 4
+# decision bars whose features are recomputed from the bars up to them; 0 is every one. The cost is one run of the
+# strategy's prepare per bar (seconds for a rule on ten years of daily bars, about two minutes for a model refitted
+# walk-forward), shared by the certification's workers. A number caps it, and the certificate then says WARN.
+audit_bars: 0

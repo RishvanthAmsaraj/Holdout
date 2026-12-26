@@ -1,0 +1,2025 @@
+{
+ "components": {
+  "schemas": {
+   "EngageRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "actor": {
+      "default": "api",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Actor",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "EngageRequest",
+    "type": "object"
+   },
+   "Fetch": {
+    "additionalProperties": false,
+    "properties": {
+     "days": {
+      "default": 3650,
+      "maximum": 7300.0,
+      "minimum": 1.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "source": {
+      "default": "yahoo",
+      "description": "yahoo, stooq, or the configured crypto exchange",
+      "maxLength": 32,
+      "title": "Source",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "pattern": "^[A-Za-z0-9.^=/_-]{1,20}$",
+       "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     }
+    },
+    "required": [
+     "symbols"
+    ],
+    "title": "Fetch",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Judge": {
+    "additionalProperties": false,
+    "properties": {
+     "days": {
+      "default": 3650,
+      "description": "calendar days of prices",
+      "maximum": 7300.0,
+      "minimum": 90.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "held_back": {
+      "default": 0.25,
+      "description": "the share of them that is not shown, at the end",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Held Back",
+      "type": "number"
+     },
+     "params": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxProperties": 32,
+      "propertyNames": {
+       "maxLength": 64,
+       "minLength": 1
+      },
+      "title": "Params",
+      "type": "object"
+     },
+     "strategy": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     },
+     "values": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 12,
+      "title": "Values",
+      "type": "array"
+     },
+     "vary": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vary"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols"
+    ],
+    "title": "Judge",
+    "type": "object"
+   },
+   "Rehearsal": {
+    "additionalProperties": false,
+    "properties": {
+     "limit_price": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Limit Price"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "share": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "of equity, instead of a quantity",
+      "title": "Share"
+     },
+     "side": {
+      "$ref": "#/components/schemas/Side"
+     },
+     "symbol": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Symbol",
+      "type": "string"
+     }
+    },
+    "required": [
+     "symbol",
+     "side"
+    ],
+    "title": "Rehearsal",
+    "type": "object"
+   },
+   "Run": {
+    "additionalProperties": false,
+    "properties": {
+     "days": {
+      "default": 3650,
+      "description": "calendar days of prices",
+      "maximum": 7300.0,
+      "minimum": 90.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "held_back": {
+      "default": 0.25,
+      "description": "the share of them that is not shown, at the end",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Held Back",
+      "type": "number"
+     },
+     "look": {
+      "default": false,
+      "description": "also at the part that is held back",
+      "title": "Look",
+      "type": "boolean"
+     },
+     "params": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxProperties": 32,
+      "propertyNames": {
+       "maxLength": 64,
+       "minLength": 1
+      },
+      "title": "Params",
+      "type": "object"
+     },
+     "strategy": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols"
+    ],
+    "title": "Run",
+    "type": "object"
+   },
+   "Side": {
+    "enum": [
+     "buy",
+     "sell"
+    ],
+    "title": "Side",
+    "type": "string"
+   },
+   "Sweep": {
+    "additionalProperties": false,
+    "properties": {
+     "days": {
+      "default": 3650,
+      "description": "calendar days of prices",
+      "maximum": 7300.0,
+      "minimum": 90.0,
+      "title": "Days",
+      "type": "integer"
+     },
+     "held_back": {
+      "default": 0.25,
+      "description": "the share of them that is not shown, at the end",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Held Back",
+      "type": "number"
+     },
+     "params": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxProperties": 32,
+      "propertyNames": {
+       "maxLength": 64,
+       "minLength": 1
+      },
+      "title": "Params",
+      "type": "object"
+     },
+     "strategy": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Strategy",
+      "type": "string"
+     },
+     "symbols": {
+      "items": {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Symbols",
+      "type": "array"
+     },
+     "values": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "maxItems": 12,
+      "minItems": 2,
+      "title": "Values",
+      "type": "array"
+     },
+     "vary": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Vary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "strategy",
+     "symbols",
+     "vary",
+     "values"
+    ],
+    "title": "Sweep",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Holdout",
+  "version": "1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/audit": {
+   "get": {
+    "description": "The newest records of the hash-chained audit vault.",
+    "operationId": "audit_api_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "before",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 9223372036854775807,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Audit Api Audit Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Audit",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/audit/verify": {
+   "get": {
+    "description": "Recompute the whole chain, in both copies. Read-only.",
+    "operationId": "verify_api_audit_verify_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Verify Api Audit Verify Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Verify",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/certifications": {
+   "get": {
+    "description": "The most recent certification reports (newest first), summarised.",
+    "operationId": "certifications_api_certifications_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Certifications Api Certifications Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Certifications",
+    "tags": [
+     "research"
+    ]
+   }
+  },
+  "/api/certifications/{row_id}/tearsheet": {
+   "get": {
+    "operationId": "tearsheet_api_certifications__row_id__tearsheet_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tearsheet",
+    "tags": [
+     "research"
+    ]
+   }
+  },
+  "/api/certifications/{row_id}/tried": {
+   "get": {
+    "description": "Every variant tried on the certification's bars, as the return it had added up to by each of at most ``points``\nmoments, evenly spaced; the certified one is marked.",
+    "operationId": "tried_api_certifications__row_id__tried_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "points",
+      "required": false,
+      "schema": {
+       "default": 160,
+       "maximum": 1000,
+       "minimum": 10,
+       "title": "Points",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Tried Api Certifications  Row Id  Tried Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tried",
+    "tags": [
+     "research"
+    ]
+   }
+  },
+  "/api/data": {
+   "get": {
+    "description": "The daily prices that are stored: each symbol's days, from when to when, and who sent them. And who can be asked\nfor more: vendors of stocks, and the crypto exchange, whose coins are priced in ``quote``.",
+    "operationId": "data_api_data_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Data Api Data Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Data",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/data/fetch": {
+   "post": {
+    "description": "Get daily prices from a vendor and keep them; ``GET /data/fetching`` says how it goes. One at a time.",
+    "operationId": "fetch_prices_api_data_fetch_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Fetch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Fetch Prices Api Data Fetch Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fetch Prices",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/data/fetching": {
+   "get": {
+    "description": "The prices that are being fetched, or how the last fetch asked for here ended.",
+    "operationId": "fetching_api_data_fetching_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Fetching Api Data Fetching Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Fetching",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/journal": {
+   "get": {
+    "description": "Journal episodes, newest first: outcome, regime at entry and exit, radar context, hypothesis, exit reason.",
+    "operationId": "journal_api_journal_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "symbol",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Symbol"
+      }
+     },
+     {
+      "in": "query",
+      "name": "strategy",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Strategy"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 500,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Journal Api Journal Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Journal",
+    "tags": [
+     "book"
+    ]
+   }
+  },
+  "/api/journal/similar": {
+   "get": {
+    "description": "Past episodes whose entry looked like this regime and radar state, best match first, with outcomes.",
+    "operationId": "similar_api_journal_similar_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "regime",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Regime"
+      }
+     },
+     {
+      "in": "query",
+      "name": "direction",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(LONG|SHORT|NEUTRAL|long|short|neutral)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     },
+     {
+      "in": "query",
+      "name": "conviction",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 1.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Conviction"
+      }
+     },
+     {
+      "in": "query",
+      "name": "symbol",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Symbol"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Similar Api Journal Similar Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Similar",
+    "tags": [
+     "book"
+    ]
+   }
+  },
+  "/api/kill-switch/engage": {
+   "post": {
+    "description": "Halt all routing now: cancel open orders, flatten if configured. Says what became of each. Clearing is only\npossible from the CLI at a terminal (``quantradar kill-switch clear``).",
+    "operationId": "engage_api_kill_switch_engage_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EngageRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Engage Api Kill Switch Engage Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Engage",
+    "tags": [
+     "controls"
+    ]
+   }
+  },
+  "/api/lab/judge": {
+   "post": {
+    "description": "Start a certification on all of the prices; ``GET /lab/judging`` says how it goes. One at a time.",
+    "operationId": "judge_api_lab_judge_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Judge"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Judge Api Lab Judge Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Judge",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/lab/judging": {
+   "get": {
+    "description": "The certification that runs, or how the last one asked for here ended.",
+    "operationId": "judging_api_lab_judging_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Judging Api Lab Judging Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Judging",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/lab/prices": {
+   "get": {
+    "description": "The prices that a run would be on, up to the part that is held back. Nothing is run, and nothing counted.",
+    "operationId": "prices_api_lab_prices_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "symbols",
+      "required": true,
+      "schema": {
+       "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "type": "string"
+       },
+       "maxItems": 12,
+       "minItems": 1,
+       "title": "Symbols",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 3650,
+       "maximum": 7300,
+       "minimum": 90,
+       "title": "Days",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "held_back",
+      "required": false,
+      "schema": {
+       "default": 0.25,
+       "maximum": 0.5,
+       "minimum": 0.0,
+       "title": "Held Back",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Prices Api Lab Prices Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Prices",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/lab/run": {
+   "post": {
+    "description": "One backtest. Without ``look`` it covers the prices before the part that is held back, and says nothing of that\npart's outcome. It is counted as a trial. 409 while another run is not done: none waits here.",
+    "operationId": "run_api_lab_run_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Run"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Api Lab Run Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/lab/strategies": {
+   "get": {
+    "description": "Every strategy that can be tested on stored prices, with its parameters.",
+    "operationId": "strategies_api_lab_strategies_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Strategies Api Lab Strategies Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Strategies",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/lab/sweep": {
+   "post": {
+    "description": "One backtest for each value of one parameter, on the prices before the part that is held back; each counts.",
+    "operationId": "sweep_api_lab_sweep_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Sweep"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Sweep Api Lab Sweep Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sweep",
+    "tags": [
+     "lab"
+    ]
+   }
+  },
+  "/api/market/chart": {
+   "get": {
+    "description": "A symbol's daily bars (or, without any, the radar's quotes by day) and our fills on it.",
+    "operationId": "chart_api_market_chart_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "symbol",
+      "required": true,
+      "schema": {
+       "maxLength": 32,
+       "minLength": 1,
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 400,
+       "maximum": 4000,
+       "minimum": 5,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Chart Api Market Chart Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Chart",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/market/symbols": {
+   "get": {
+    "description": "What is held, watched or has stored prices: last price, change, recent closes, the radar's newest view.",
+    "operationId": "symbols_api_market_symbols_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Symbols Api Market Symbols Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Symbols",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/portfolio": {
+   "get": {
+    "description": "Positions (average cost, mark, unrealised P&L), cash, realised P&L, fees and equity. The P&L is that of our\nfills. In PAPER and LIVE, positions, cash and equity are the account's, as whoever trades last asked it\n(``seen_at``; null, with no figures, when nobody has).",
+    "operationId": "portfolio_api_portfolio_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Portfolio Api Portfolio Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Portfolio",
+    "tags": [
+     "book"
+    ]
+   }
+  },
+  "/api/portfolio/equity": {
+   "get": {
+    "description": "Equity at the end of each day: in the simulation of each day with a fill, positions at their last traded price;\nin PAPER and LIVE of each day on which the account was asked. ``start``: what the line began with.",
+    "operationId": "equity_api_portfolio_equity_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Equity Api Portfolio Equity Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Equity",
+    "tags": [
+     "book"
+    ]
+   }
+  },
+  "/api/proposals": {
+   "get": {
+    "description": "Every order that was proposed in this mode, newest first, with the risk engine's decision, the rules it broke and\nthe order's state. ``next`` is the ``before`` of the page after this one.",
+    "operationId": "proposals_api_proposals_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "before",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 9223372036854775807,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before"
+      }
+     },
+     {
+      "in": "query",
+      "name": "symbol",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 32,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Symbol"
+      }
+     },
+     {
+      "in": "query",
+      "name": "decision",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(APPROVE|REJECT|REQUIRE_CONFIRMATION)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Decision"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Proposals Api Proposals Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Proposals",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/proposals/{seq}": {
+   "get": {
+    "description": "One proposal's whole path: each rule with its value and limit, each step of its order, its fills, and the audit\nrecord it stands in.",
+    "operationId": "ticket_api_proposals__seq__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "seq",
+      "required": true,
+      "schema": {
+       "exclusiveMaximum": 9223372036854775807,
+       "minimum": 1,
+       "title": "Seq",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Ticket Api Proposals  Seq  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ticket",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/radar/regime": {
+   "get": {
+    "operationId": "regime_api_radar_regime_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "asset_class",
+      "required": false,
+      "schema": {
+       "default": "crypto",
+       "pattern": "^(crypto|equity)$",
+       "title": "Asset Class",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Regime Api Radar Regime Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Regime",
+    "tags": [
+     "radar"
+    ]
+   }
+  },
+  "/api/radar/signals": {
+   "get": {
+    "description": "Newest first; ``next_cursor`` pages on. Text from the internet is in ``external_text`` fields.",
+    "operationId": "signals_api_radar_signals_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "symbol",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 20,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Symbol"
+      }
+     },
+     {
+      "in": "query",
+      "name": "direction",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(long|short|neutral)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     },
+     {
+      "in": "query",
+      "name": "min_conviction",
+      "required": false,
+      "schema": {
+       "default": 0.0,
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "title": "Min Conviction",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "since_hours",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "exclusiveMinimum": 0,
+         "maximum": 8760,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since Hours"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detailed",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Detailed",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Signals Api Radar Signals Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Signals",
+    "tags": [
+     "radar"
+    ]
+   }
+  },
+  "/api/radar/signals/{signal_id}": {
+   "get": {
+    "description": "One signal with everything it rests on.",
+    "operationId": "signal_api_radar_signals__signal_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "signal_id",
+      "required": true,
+      "schema": {
+       "title": "Signal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Signal Api Radar Signals  Signal Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Signal",
+    "tags": [
+     "radar"
+    ]
+   }
+  },
+  "/api/risk": {
+   "get": {
+    "description": "Mode and route, the kill switch and what the last halt left undone, the risk limits, pending approvals, the open\norders of this mode, and the newest order that went to a broker. Whether an order for real money may go out is not\nknown here: only the terminal that trades has its confirmation (R5-04).",
+    "operationId": "risk_api_risk_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Risk Api Risk Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Risk",
+    "tags": [
+     "controls"
+    ]
+   }
+  },
+  "/api/risk/exposure": {
+   "get": {
+    "description": "What is held as shares of equity, and how that book would have moved over the past year of stored prices: its bad\ndays, where its swings come from, and which positions move together. ``history`` is null without enough prices.",
+    "operationId": "exposure_api_risk_exposure_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Exposure Api Risk Exposure Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Exposure",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/risk/rehearse": {
+   "post": {
+    "description": "What the risk engine would say of an order now, rule by rule. Nothing is stored or sent, and no limit counts the\nquestion. 409 when the account has not been asked, or nobody has quoted the symbol for a week.",
+    "operationId": "rehearse_api_risk_rehearse_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Holdout-Action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Holdout-Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Rehearsal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Rehearse Api Risk Rehearse Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rehearse",
+    "tags": [
+     "controls"
+    ]
+   }
+  },
+  "/api/risk/usage": {
+   "get": {
+    "description": "How much of each standing limit the book uses, as the risk engine works it out: orders on their way included, at\nthe newest prices. ``seen_at``: when the account was last asked, null in the simulation. ``usage`` is null when\nnobody has asked it, and empty for a book that is worth nothing.",
+    "operationId": "usage_api_risk_usage_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Usage Api Risk Usage Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Usage",
+    "tags": [
+     "desk"
+    ]
+   }
+  }
+ }
+}

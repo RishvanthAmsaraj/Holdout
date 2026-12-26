@@ -1,0 +1,20 @@
+# Who must approve a change, by path (GitHub enforces it once branch protection requires code-owner review; the last
+# matching line wins, and a line with no owner frees its path). Everything is owned by default, so a new file at the
+# root (a hatch.toml, a uv.toml, a conftest.py: they configure the install, the build or the tests) or a new top-level
+# directory needs a review. The ordinary code is free. SECURITY.md, "CI", says what this protects.
+*                             @RishvanthAmsaraj
+
+/src/
+/tests/
+/config/
+/schemas/
+/docs/
+/docker/
+/integrations/
+/legacy/
+/.agent/
+
+# Owned again: the test guard's own files, and a script CI runs.
+/tests/__init__.py            @RishvanthAmsaraj
+/tests/_netguard.py           @RishvanthAmsaraj
+/.agent/validate_ledger.py    @RishvanthAmsaraj

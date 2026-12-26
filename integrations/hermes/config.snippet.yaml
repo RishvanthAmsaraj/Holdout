@@ -1,0 +1,30 @@
+# Merge into ~/.hermes/config.yaml under mcp_servers (keep any servers you already have).
+# Hermes then exposes the radar tools as mcp_quantradar_<tool>.
+mcp_servers:
+  quantradar:
+    # Local stdio: Hermes starts the radar's MCP server itself and talks to it over stdin/stdout.
+    command: quantradar
+    args: ["mcp", "serve", "--transport", "stdio", "--read-only"]  # --read-only hides the watchlist tool
+    env:
+      QR_DATA_DIR: /path/to/quantradar/data   # the same data directory the radar scheduler writes
+    timeout: 60
+    tools:
+      include:
+        - radar_query_signals
+        - radar_get_asset_dossier
+        - radar_get_market_regime
+        - radar_get_alerts
+        # radar_manage_watchlist is hidden by --read-only; drop that flag and add it here only on purpose
+
+# Remote alternative: a radar on another machine over Streamable HTTP (bearer auth is mandatory). Put it
+# behind TLS (a reverse proxy terminating https) whenever it is not on the same host; plain http is only
+# for 127.0.0.1. Replace the block above with this one, and keep the token out of version control.
+#
+# mcp_servers:
+#   quantradar:
+#     url: https://radar.example.internal/mcp
+#     headers:
+#       Authorization: "Bearer <the QR_RADAR__MCP__HTTP_TOKEN value>"
+#     timeout: 60
+#     tools:
+#       include: [radar_query_signals, radar_get_asset_dossier, radar_get_market_regime, radar_get_alerts]

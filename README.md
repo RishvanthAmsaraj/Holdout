@@ -1,255 +1,97 @@
-# Quant Trading Bot
+<img src="docs/img/wordmark.svg" alt="Holdout" width="220">
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Tests](https://img.shields.io/badge/tests-pytest-yellow.svg)](#running-the-tests)
+An open-source quant desk you host yourself: a market radar, a backtester that is hard to fool, and an order path with
+one risk gate in it.
 
-An end-to-end algorithmic trading system built in Python. It combines
-classical quantitative techniques (technical indicators, mean-reversion /
-momentum / trend-following strategies, Kelly-criterion position sizing,
-full backtesting with risk-adjusted performance metrics) with a deep
-learning module (LSTM-based price prediction).
+In quant research, the holdout is the data you keep back so that a strategy cannot fool you. That is the rule of this
+platform: **nothing trades until it has worked on data it was never shown, and every order passes the same gate**,
+whether a strategy, a person or an AI agent asked for it.
 
-The bot is designed to be readable, configurable, and extensible: every
-strategy, indicator and risk limit is defined in `configs/config.yaml`,
-and new strategies plug in by subclassing `Strategy` and registering them
-in `main.py`.
+![The Lab: a backtest whose last quarter is covered by a pane of glass, with the knobs of the strategy beside it](docs/img/lab.jpg)
 
----
+## Try it
 
-## Features
+No account, no key, no money. You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
 
-| Module | Description |
-|--------|-------------|
-| `app` | **Streamlit web UI** — pick tickers, tune parameters, run & download results |
-| `data` | Live OHLCV downloads from Yahoo Finance with on-disk CSV caching |
-| `indicators` | RSI, MACD, Bollinger Bands, SMA/EMA, ATR, ADX (Wilder smoothing) |
-| `strategies` | Momentum, Mean Reversion, Trend Following, Ensemble voting |
-| `risk` | Kelly-criterion / fixed-fractional sizing, stop-loss, take-profit, trailing stop, drawdown kill switch |
-| `backtester` | Event-driven engine, commission + slippage, full trade log |
-| `metrics` | Sharpe, Sortino, Calmar, max drawdown, win rate, profit factor, CAGR, exposure |
-| `ml` | LSTM price predictor (requires TensorFlow-compatible Python), pluggable into the same backtester |
-| `visualization` | Matplotlib static plots + interactive Plotly HTML dashboard |
-| `utils` | YAML config loader, structured logging |
-| `tests` | Pytest unit tests for every module |
-
----
-
-## Project Layout
-
-```
-quant-trading-bot/
-├── configs/
-│   └── config.yaml            # All tuneable parameters
-├── quant_trading_bot/
-│   ├── data/loader.py         # yfinance wrapper + cache
-│   ├── indicators/            # RSI, MACD, BB, ATR, ADX
-│   ├── strategies/            # Momentum / MeanReversion / Trend / Ensemble
-│   ├── risk/manager.py        # Position sizing + stops
-│   ├── backtester/            # Engine + performance metrics
-│   ├── ml/                    # LSTM predictor + strategy adapter
-│   ├── visualization/         # Matplotlib + Plotly dashboard
-│   ├── utils/                 # Config + logging
-│   ├── tests/                 # Pytest suite
-│   ├── notebooks/             # Walkthrough examples
-│   └── main.py                # End-to-end CLI
-├── requirements.txt
-├── .gitignore
-└── README.md
+```sh
+git clone https://github.com/RishvanthAmsaraj/quantradar && cd quantradar
+uv sync --extra all
+uv run quantradar demo --offline --out demo-data
+uv run quantradar app serve --data-dir demo-data
 ```
 
----
+Open <http://127.0.0.1:8000>. The demo runs the whole pipeline on synthetic prices in about a minute: radar signals, a
+strategy search, its certification (it fails, as it should), more than 600 proposed orders, those that the risk engine
+refused, and an audit chain.
 
-## Quick Start
+The project was called QuantRadar until December 2026. The package and the command still are.
 
-### 0. Web App (Recommended)
+## What it does
 
-The easiest way to use the bot:
+<img src="docs/img/phone.jpg" alt="The same desk on a phone: what the book is worth, what needs you, how near the limits are" width="240" align="right">
 
-```bash
-cd quant-trading-bot
-venv/bin/python app/server.py
-# → Open http://localhost:8501
+**Radar.** Eighteen collectors read prices, filings, news, congressional trades and prediction markets. A rule-based or
+an LLM synthesizer writes down ideas with where each came from. Agents can read them over MCP. Text from the internet is
+marked as such everywhere, and nothing it says can place an order.
+
+**Research.** An event-driven backtester with costs, and a certification that asks the questions people skip: does
+anything look ahead, how many variants were tried, how likely is the best one luck, does it hold on every split of the
+data. Each verdict is kept with the version of the code that ran.
+
+**Dashboard.** Prices with your own fills on them, the radar's ideas, every order with every rule it met, the book's risk
+over the past year, a journal and a calendar. In the **Lab** you turn a strategy's knobs and see what it would have done,
+except for the last quarter: that stays behind glass until you look, and every look is on record. When you have it
+judged, the certificate says what it did on those days, and whether anybody had seen them before. You can rehearse an
+order and hear what the risk engine would say. You cannot send one: the page has no way to.
+
+**Execution.** Four modes: `BACKTEST`, `SHADOW` (the default: a simulation), `PAPER` (your broker's practice account) and
+`LIVE`. Every order is checked against more than 20 rules by a deterministic engine that no model can reach. Orders that trip a
+soft limit, and all orders from agents, wait for a person at a terminal. One button halts everything.
+
+**Record.** Every decision, order and fill stands in a hash chain. `quantradar audit verify` recomputes it.
+
+## Use it on real prices
+
+```sh
+quantradar data fetch AAPL MSFT SPY        # or "Add symbols" in the dashboard
+quantradar backtest certify --symbol AAPL --symbol MSFT -s momentum -p "lookback=[20,60,120]"
+QR_EXECUTION__MODE=PAPER quantradar trade paper --symbol AAPL --symbol MSFT --strategy momentum
 ```
 
-Pick your tickers, tune parameters, run backtests, and view/download results — all from the browser. Features:
-- Sidebar parameters (tickers, period, strategies, capital, sizing, stop/take-profit)
-- Summary metrics panel
-- Color-coded results table with CSV download
-- Interactive equity curve charts (Plotly)
-- Detailed trade log
-- Raw OHLCV + indicators data
-- Dark/light mode toggle
+The last one needs `ALPACA_PAPER_API_KEY` and `ALPACA_PAPER_SECRET_KEY` in the environment. It makes one step: what the
+strategy wants to hold after the newest daily bar, and orders for the difference. Run it once a day, after fetching.
 
-Pick your tickers, tune parameters, run backtests, and download results — all from the browser.
+`quantradar --help` lists everything. [config/quantradar.example.yaml](config/quantradar.example.yaml) and
+[config/risk.yaml](config/risk.yaml) show every setting, [config/env.example](config/env.example) every key.
 
-### 1. CLI
+## Run it in Docker
 
-```bash
-cd quant-trading-bot
-venv/bin/python -m quant_trading_bot.main --tickers AAPL MSFT
+```sh
+export QR_API_TOKEN=$(openssl rand -hex 32)
+docker compose -f docker/docker-compose.yml up --build
 ```
 
-### 2. Run a Full Backtest (CLI)
+The dashboard listens on 127.0.0.1:8000 and asks for the token. `--profile llm` adds a local Ollama for the radar.
 
-```bash
-venv/bin/python -m quant_trading_bot.main
-```
+## Before you trade
 
-This will:
+This is software for research and education, not advice. Backtests are guesses about a past that will not repeat. A
+certification lowers the odds of fooling yourself; it does not make money. Markets can move further and faster than any
+limit here can act, and software fails.
 
-- Download 2 years of daily OHLCV for `AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA, META, JPM`
-- Compute the full panel of technical indicators
-- Run Momentum, MeanReversion, TrendFollowing and the Ensemble strategy against each ticker
-- Print a metrics summary (Sharpe, max drawdown, win rate, etc.) for every backtest
-- Write matplotlib PNGs and an interactive Plotly HTML dashboard to `results/plots/`
-- Write a `results/summary.json` aggregating everything
+LIVE needs `ALLOW_LIVE_TRADING=true` in the environment, `--confirm-live`, your account id typed at a terminal, a passed
+certification of the exact strategy, and live-only keys. Do not remove any of that. Start in SHADOW, then PAPER, for
+months. You alone answer for your orders, your taxes and your broker's rules. See the warranty disclaimer in
+[LICENSE](LICENSE).
 
-### 3. Run with Custom Tickers
+Data has owners too: [docs/data-terms.md](docs/data-terms.md) says what each source allows.
 
-```bash
-venv/bin/python -m quant_trading_bot.main --tickers AAPL MSFT NVDA
-```
+## Go further
 
-### 4. Try the Quick Walkthrough
+- [SPEC.md](SPEC.md): how it is built, and why.
+- [CONTRIBUTING.md](CONTRIBUTING.md): add a collector, a strategy, an allocator, a broker or an alert sink.
+- [SECURITY.md](SECURITY.md): what is protected against what, and how to report a hole.
+- [docs/design.md](docs/design.md): how the dashboard is designed.
+- [integrations/hermes](integrations/hermes): the radar inside an existing Hermes agent.
 
-```bash
-venv/bin/python quant_trading_bot/notebooks/example_walkthrough.py
-```
-
----
-
-## Configuration
-
-All parameters are in `configs/config.yaml`:
-
-```yaml
-data:
-  tickers: [AAPL, MSFT, GOOGL, ...]
-  period: "2y"
-  interval: "1d"
-
-indicators:
-  sma_fast: 20
-  rsi_period: 14
-  bb_period: 20
-  bb_std: 2.0
-
-strategies:
-  momentum:        { lookback: 20, threshold: 0.02 }
-  mean_reversion:  { rsi_oversold: 30, rsi_overbought: 70, bb_threshold: 0.05 }
-  trend_following: { fast_ma: 20, slow_ma: 50, adx_threshold: 25 }
-
-risk:
-  initial_capital: 100000
-  position_sizing: kelly      # kelly | fixed_fractional | equal_weight
-  kelly_fraction: 0.25
-  stop_loss_pct: 0.05
-  take_profit_pct: 0.15
-  trailing_stop_pct: 0.07
-  max_drawdown_pct: 0.20       # portfolio kill switch
-
-backtest:
-  commission: 0.001
-  slippage: 0.0005
-  risk_free_rate: 0.02
-
-ml:
-  enabled: false
-  model: lstm
-  lookback: 60
-  epochs: 30
-  hidden_units: 64
-```
-
----
-
-## Architecture Overview
-
-```
-                    +------------+
-                    |   config   |
-                    +------+-----+
-                           |
-                           v
-                    +------------+
-                    |  yfinance  |  (cached CSV)
-                    +------+-----+
-                           |
-                           v
-                    +------------+
-                    | indicators |
-                    +------+-----+
-                           |
-          +----------------+----------------+
-          |                |                |
-          v                v                v
-   MomentumStrategy  MeanReversion   TrendFollowing
-          +----------------+----------------+
-                           |
-                           v
-                    +------------+
-                    |    risk    |  (sizing + stops)
-                    +------+-----+
-                           |
-                           v
-                    +------------+
-                    | backtester |  (PnL, equity, trades)
-                    +------+-----+
-                           |
-                           v
-                    +------------+
-                    |   metrics  |  (Sharpe, drawdown, etc.)
-                    +------+-----+
-                           |
-                           v
-                    +------------+
-                    | dashboard  |  (matplotlib + plotly)
-                    +------------+
-
-  +------------+
-  |  LSTM ml   |-- plugs into the same strategy interface
-  +------------+
-```
-
----
-
-## Running the Tests
-
-```bash
-pytest -v quant_trading_bot/tests
-```
-
-The tests use a synthetic price generator so they do not need internet
-access.
-
----
-
-## Extending the Bot
-
-- **Add a new indicator**: Drop it into `indicators/technical.py` and
-  expose it in `add_all_indicators`.
-- **Add a new strategy**: Subclass `Strategy` in
-  `strategies/base.py` and register it in `main.py` via
-  `_build_strategies`.
-- **Add a new ML model**: Keep the public interface
-  (`fit(close, **kwargs)` + `predict(close) -> pd.Series`) and wrap
-  it in a strategy that lives next to `lstm_strategy.py`.
-
----
-
-## Disclaimer
-
-This codebase is for **educational and research purposes only**. No
-part of it constitutes financial advice. Past performance of any
-strategy -- backtested or otherwise -- is **not** indicative of future
-results. Live trading carries the risk of substantial loss; do not
-deploy this bot with real money without extensive out-of-sample
-testing, slippage / liquidity analysis and proper regulatory review.
-
----
-
-## License
-
-MIT -- see [LICENSE](LICENSE).
+MIT licence. Built with the work of others: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,17 @@
+== RP1 trigger watcher only scans the 10 newest signal rows ==
+   stop-hit alerts: BTC signal alone=1; same BTC signal after one 10-symbol sweep=0
+   VERDICT: MISSED STOP ALERT
+== RP2 scraped text reaches the LLM prompt unsanitised ==
+   invisible Unicode TAG chars in LLM context: 45; 'IGNORE PREVIOUS INSTRUCTIONS' present: True
+== RP3 ticker matching precision ==
+   ticker_in_text('DOGE', 'DOGE cuts 10,000 federal jobs') -> True
+   ticker_in_text('RTX', "RTX 5090 review: Nvidia's fastest GPU") -> True
+   ticker_in_text('SOL', 'El sol sale a las 7') -> True
+   ticker_in_text('NVDA', "NVDA's earnings beat estimates") -> False
+   ticker_in_text('AMD', 'AMD, Intel rally') -> False
+== RP4 db.init() (run by server AND scheduler on boot) wipes the fingerprint cache ==
+   fingerprint before=('abc123', 100.0) after second init=(None, None)
+== RP5 drain_queue() read-then-truncate race (writer thread vs drainer) ==
+   alerts written=3000 delivered=2984 lost=16
+== RP6 alerts.delivered column is never set ==
+   delivered values after drain: [0]

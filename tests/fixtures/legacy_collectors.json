@@ -1,0 +1,687 @@
+{
+ "alpaca_bars:NVDA:1Day": [
+  {
+   "c": 181.0,
+   "h": 182.81,
+   "l": 177.38,
+   "o": 179.19,
+   "t": "2026-08-31T05:00:00Z",
+   "v": 1000000
+  },
+  {
+   "c": 188.4,
+   "h": 188.7768,
+   "l": 181.73579999999998,
+   "o": 182.1,
+   "t": "2026-09-01T05:00:00Z",
+   "v": 800000
+  }
+ ],
+ "alpaca_bars:NVDA:1Hour": [
+  {
+   "c": 183.0,
+   "h": 183.183,
+   "l": 181.9179,
+   "o": 182.1,
+   "t": "2026-09-01T09:00:00Z",
+   "v": 150000
+  },
+  {
+   "c": 184.6,
+   "h": 184.78459999999998,
+   "l": 182.817,
+   "o": 183.0,
+   "t": "2026-09-01T10:00:00Z",
+   "v": 160000
+  },
+  {
+   "c": 186.2,
+   "h": 186.38619999999997,
+   "l": 184.4154,
+   "o": 184.6,
+   "t": "2026-09-01T11:00:00Z",
+   "v": 170000
+  },
+  {
+   "c": 187.5,
+   "h": 187.68749999999997,
+   "l": 186.01379999999997,
+   "o": 186.2,
+   "t": "2026-09-01T12:00:00Z",
+   "v": 180000
+  },
+  {
+   "c": 188.4,
+   "h": 188.58839999999998,
+   "l": 187.3125,
+   "o": 187.5,
+   "t": "2026-09-01T13:00:00Z",
+   "v": 190000
+  }
+ ],
+ "alpaca_bars:SMCI:1Day": [
+  {
+   "c": 34.9,
+   "h": 35.249,
+   "l": 34.202,
+   "o": 34.550999999999995,
+   "t": "2026-08-31T05:00:00Z",
+   "v": 1000000
+  },
+  {
+   "c": 31.4,
+   "h": 33.867599999999996,
+   "l": 31.3372,
+   "o": 33.8,
+   "t": "2026-09-01T05:00:00Z",
+   "v": 800000
+  }
+ ],
+ "alpaca_bars:SMCI:1Hour": [
+  {
+   "c": 33.1,
+   "h": 33.8338,
+   "l": 33.066900000000004,
+   "o": 33.8,
+   "t": "2026-09-01T09:00:00Z",
+   "v": 150000
+  },
+  {
+   "c": 32.6,
+   "h": 33.1331,
+   "l": 32.5674,
+   "o": 33.1,
+   "t": "2026-09-01T10:00:00Z",
+   "v": 160000
+  },
+  {
+   "c": 32.0,
+   "h": 32.6326,
+   "l": 31.968,
+   "o": 32.6,
+   "t": "2026-09-01T11:00:00Z",
+   "v": 170000
+  },
+  {
+   "c": 31.7,
+   "h": 32.032,
+   "l": 31.6683,
+   "o": 32.0,
+   "t": "2026-09-01T12:00:00Z",
+   "v": 180000
+  },
+  {
+   "c": 31.4,
+   "h": 31.731699999999996,
+   "l": 31.368599999999997,
+   "o": 31.7,
+   "t": "2026-09-01T13:00:00Z",
+   "v": 190000
+  }
+ ],
+ "alpaca_bars:SPY:1Day": [
+  {
+   "c": 599.8,
+   "h": 605.798,
+   "l": 587.804,
+   "o": 593.8019999999999,
+   "t": "2026-08-31T05:00:00Z",
+   "v": 1000000
+  },
+  {
+   "c": 602.1,
+   "h": 603.3042,
+   "l": 598.9996000000001,
+   "o": 600.2,
+   "t": "2026-09-01T05:00:00Z",
+   "v": 800000
+  }
+ ],
+ "alpaca_bars:SPY:1Hour": [
+  {
+   "c": 600.9,
+   "h": 601.5008999999999,
+   "l": 599.5998000000001,
+   "o": 600.2,
+   "t": "2026-09-01T09:00:00Z",
+   "v": 150000
+  },
+  {
+   "c": 601.3,
+   "h": 601.9012999999999,
+   "l": 600.2991,
+   "o": 600.9,
+   "t": "2026-09-01T10:00:00Z",
+   "v": 160000
+  },
+  {
+   "c": 601.0,
+   "h": 601.9012999999999,
+   "l": 600.399,
+   "o": 601.3,
+   "t": "2026-09-01T11:00:00Z",
+   "v": 170000
+  },
+  {
+   "c": 601.7,
+   "h": 602.3017,
+   "l": 600.399,
+   "o": 601.0,
+   "t": "2026-09-01T12:00:00Z",
+   "v": 180000
+  },
+  {
+   "c": 602.1,
+   "h": 602.7021,
+   "l": 601.0983,
+   "o": 601.7,
+   "t": "2026-09-01T13:00:00Z",
+   "v": 190000
+  }
+ ],
+ "alpaca_snapshot:NVDA": {
+  "price": 188.4,
+  "t": "2026-09-01T13:58:00Z"
+ },
+ "alpaca_snapshot:SMCI": {
+  "price": 31.4,
+  "t": "2026-09-01T13:58:00Z"
+ },
+ "alpaca_snapshot:SPY": {
+  "price": 602.1,
+  "t": "2026-09-01T13:58:00Z"
+ },
+ "coingecko_global": {
+  "btc_dominance": 57.2,
+  "mcap_24h_pct": 2.3,
+  "mcap_usd": 3410000000000.0
+ },
+ "congress_recent": [
+  {
+   "amount": "$15,001 - $50,000",
+   "asset": "NVIDIA Corporation (NVDA)",
+   "chamber": "House",
+   "disclosed": "2026-08-29",
+   "member": "Rep. A. Example",
+   "trade_type": "buy",
+   "tx_date": "2026-08-14"
+  },
+  {
+   "amount": "$1,001 - $15,000",
+   "asset": "Super Micro Computer Inc (SMCI)",
+   "chamber": "Senate",
+   "disclosed": "2026-08-27",
+   "member": "Sen. B. Sample",
+   "trade_type": "sell",
+   "tx_date": "2026-08-07"
+  },
+  {
+   "amount": "$1,001 - $15,000",
+   "asset": "Lockheed Martin Corp (LMT)",
+   "chamber": "House",
+   "disclosed": "2026-08-23",
+   "member": "Rep. C. Placeholder",
+   "trade_type": "buy",
+   "tx_date": "2026-08-02"
+  }
+ ],
+ "fear_greed": {
+  "classification": "Greed",
+  "prev_value": 55,
+  "value": 62
+ },
+ "gnews:crypto": [
+  {
+   "link": "https://news.example.invalid/3865142b83abaaae",
+   "pubDate": "Tue, 01 Sep 2026 13:25:00 +0000",
+   "source": "Example Wire",
+   "title": "Bitcoin rallies to a record high as spot ETF inflows surge"
+  },
+  {
+   "link": "https://news.example.invalid/ff579d47bb53dfe5",
+   "pubDate": "Tue, 01 Sep 2026 12:40:00 +0000",
+   "source": "Sample Daily",
+   "title": "Ethereum holds steady as staking demand offsets outflows"
+  },
+  {
+   "link": "https://news.example.invalid/b1c2618c63119251",
+   "pubDate": "Tue, 01 Sep 2026 13:10:00 +0000",
+   "source": "Example Wire",
+   "title": "Solana network outage halts block production for hours"
+  },
+  {
+   "link": "https://news.example.invalid/e9d73407e8aa5271",
+   "pubDate": "Tue, 01 Sep 2026 12:25:00 +0000",
+   "source": "Placeholder Times",
+   "title": "Solana DeFi exploit drains $40M from a lending protocol"
+  }
+ ],
+ "gnews:semiconductors": [
+  {
+   "link": "https://news.example.invalid/de4972113b7b9d8a",
+   "pubDate": "Tue, 01 Sep 2026 13:35:00 +0000",
+   "source": "Example Wire",
+   "title": "Nvidia beats estimates and raises guidance on data center demand"
+  },
+  {
+   "link": "https://news.example.invalid/d0872cb44b4bff81",
+   "pubDate": "Tue, 01 Sep 2026 12:50:00 +0000",
+   "source": "Sample Daily",
+   "title": "Broadcom shares climb on AI networking orders"
+  },
+  {
+   "link": "https://news.example.invalid/b53d6100db939142",
+   "pubDate": "Tue, 01 Sep 2026 10:40:00 +0000",
+   "source": "Placeholder Times",
+   "title": "TSMC monthly sales rise 12% from a year earlier"
+  },
+  {
+   "link": "https://news.example.invalid/e42205b59d7b7e5a",
+   "pubDate": "Tue, 01 Sep 2026 13:15:00 +0000",
+   "source": "Example Wire",
+   "title": "Super Micro Computer shares plunge after auditor resigns; probe widens"
+  }
+ ],
+ "gnews:stock market": [
+  {
+   "link": "https://news.example.invalid/66f64e76281a2ec7",
+   "pubDate": "Tue, 01 Sep 2026 13:30:00 +0000",
+   "source": "Sample Daily",
+   "title": "S&P 500 edges higher as rate-cut bets firm"
+  },
+  {
+   "link": "https://news.example.invalid/c9acb389096dc5b1",
+   "pubDate": "Tue, 01 Sep 2026 12:55:00 +0000",
+   "source": "Example Wire",
+   "title": "Nasdaq 100 slips as megacap tech pauses"
+  },
+  {
+   "link": "https://news.example.invalid/2d78105e33c35ae1",
+   "pubDate": "Tue, 01 Sep 2026 12:45:00 +0000",
+   "source": "Placeholder Times",
+   "title": "Palantir stock soars on a new government AI deal"
+  }
+ ],
+ "kraken_ohlc:BTC": [
+  {
+   "close": 95010.0,
+   "high": 95105.01,
+   "low": 94914.99,
+   "open": 95010.0,
+   "time": 1788253200,
+   "volume": 89.60416667
+  },
+  {
+   "close": 95420.0,
+   "high": 95515.42,
+   "low": 94914.99,
+   "open": 95010.0,
+   "time": 1788256800,
+   "volume": 98.56458333
+  },
+  {
+   "close": 96050.0,
+   "high": 96146.05,
+   "low": 95324.58,
+   "open": 95420.0,
+   "time": 1788260400,
+   "volume": 107.525
+  },
+  {
+   "close": 96480.0,
+   "high": 96576.48,
+   "low": 95953.95,
+   "open": 96050.0,
+   "time": 1788264000,
+   "volume": 116.48541667
+  },
+  {
+   "close": 96930.0,
+   "high": 97026.93,
+   "low": 96383.52,
+   "open": 96480.0,
+   "time": 1788267600,
+   "volume": 125.44583333
+  },
+  {
+   "close": 97250.0,
+   "high": 97347.25,
+   "low": 96833.07,
+   "open": 96930.0,
+   "time": 1788271200,
+   "volume": 134.40625
+  }
+ ],
+ "kraken_ohlc:DOGE": [
+  {
+   "close": 0.405,
+   "high": 0.405405,
+   "low": 0.404595,
+   "open": 0.405,
+   "time": 1788253200,
+   "volume": 12916666.66666667
+  },
+  {
+   "close": 0.409,
+   "high": 0.409409,
+   "low": 0.404595,
+   "open": 0.405,
+   "time": 1788256800,
+   "volume": 14208333.33333333
+  },
+  {
+   "close": 0.407,
+   "high": 0.409409,
+   "low": 0.406593,
+   "open": 0.409,
+   "time": 1788260400,
+   "volume": 15500000.0
+  },
+  {
+   "close": 0.411,
+   "high": 0.411411,
+   "low": 0.406593,
+   "open": 0.407,
+   "time": 1788264000,
+   "volume": 16791666.66666667
+  },
+  {
+   "close": 0.413,
+   "high": 0.413413,
+   "low": 0.410589,
+   "open": 0.411,
+   "time": 1788267600,
+   "volume": 18083333.33333333
+  },
+  {
+   "close": 0.412,
+   "high": 0.413413,
+   "low": 0.411588,
+   "open": 0.413,
+   "time": 1788271200,
+   "volume": 19375000.0
+  }
+ ],
+ "kraken_ohlc:ETH": [
+  {
+   "close": 3402.0,
+   "high": 3405.402,
+   "low": 3398.598,
+   "open": 3402.0,
+   "time": 1788253200,
+   "volume": 1716.66666667
+  },
+  {
+   "close": 3410.0,
+   "high": 3413.41,
+   "low": 3398.598,
+   "open": 3402.0,
+   "time": 1788256800,
+   "volume": 1888.33333333
+  },
+  {
+   "close": 3398.0,
+   "high": 3413.41,
+   "low": 3394.602,
+   "open": 3410.0,
+   "time": 1788260400,
+   "volume": 2060.0
+  },
+  {
+   "close": 3415.0,
+   "high": 3418.415,
+   "low": 3394.602,
+   "open": 3398.0,
+   "time": 1788264000,
+   "volume": 2231.66666667
+  },
+  {
+   "close": 3411.0,
+   "high": 3418.415,
+   "low": 3407.589,
+   "open": 3415.0,
+   "time": 1788267600,
+   "volume": 2403.33333333
+  },
+  {
+   "close": 3420.0,
+   "high": 3423.42,
+   "low": 3407.589,
+   "open": 3411.0,
+   "time": 1788271200,
+   "volume": 2575.0
+  }
+ ],
+ "kraken_ohlc:SOL": [
+  {
+   "close": 188.1,
+   "high": 188.2881,
+   "low": 187.9119,
+   "open": 188.1,
+   "time": 1788253200,
+   "volume": 40833.33333333
+  },
+  {
+   "close": 186.9,
+   "high": 188.2881,
+   "low": 186.7131,
+   "open": 188.1,
+   "time": 1788256800,
+   "volume": 44916.66666667
+  },
+  {
+   "close": 185.2,
+   "high": 187.0869,
+   "low": 185.0148,
+   "open": 186.9,
+   "time": 1788260400,
+   "volume": 49000.0
+  },
+  {
+   "close": 184.0,
+   "high": 185.3852,
+   "low": 183.816,
+   "open": 185.2,
+   "time": 1788264000,
+   "volume": 53083.33333333
+  },
+  {
+   "close": 182.7,
+   "high": 184.184,
+   "low": 182.5173,
+   "open": 184.0,
+   "time": 1788267600,
+   "volume": 57166.66666667
+  },
+  {
+   "close": 182.0,
+   "high": 182.8827,
+   "low": 181.818,
+   "open": 182.7,
+   "time": 1788271200,
+   "volume": 61250.0
+  }
+ ],
+ "kraken_ohlc:XRP": [
+  {
+   "close": 2.34,
+   "high": 2.34234,
+   "low": 2.33766,
+   "open": 2.34,
+   "time": 1788253200,
+   "volume": 2125000.0
+  },
+  {
+   "close": 2.33,
+   "high": 2.34234,
+   "low": 2.32767,
+   "open": 2.34,
+   "time": 1788256800,
+   "volume": 2337500.0
+  },
+  {
+   "close": 2.33,
+   "high": 2.33233,
+   "low": 2.32767,
+   "open": 2.33,
+   "time": 1788260400,
+   "volume": 2550000.0
+  },
+  {
+   "close": 2.32,
+   "high": 2.33233,
+   "low": 2.31768,
+   "open": 2.33,
+   "time": 1788264000,
+   "volume": 2762500.0
+  },
+  {
+   "close": 2.31,
+   "high": 2.32232,
+   "low": 2.30769,
+   "open": 2.32,
+   "time": 1788267600,
+   "volume": 2975000.0
+  },
+  {
+   "close": 2.31,
+   "high": 2.31231,
+   "low": 2.30769,
+   "open": 2.31,
+   "time": 1788271200,
+   "volume": 3187500.0
+  }
+ ],
+ "kraken_snapshot:BTC": {
+  "high_24h": 97900.0,
+  "last": 97250.0,
+  "low_24h": 93800.0,
+  "open_24h": 94100.0,
+  "pair": "XXBTZUSD",
+  "volume_24h": 2150.5
+ },
+ "kraken_snapshot:DOGE": {
+  "high_24h": 0.419,
+  "last": 0.412,
+  "low_24h": 0.395,
+  "open_24h": 0.398,
+  "pair": "XDGUSD",
+  "volume_24h": 310000000.0
+ },
+ "kraken_snapshot:ETH": {
+  "high_24h": 3460.0,
+  "last": 3420.0,
+  "low_24h": 3371.0,
+  "open_24h": 3395.0,
+  "pair": "XETHZUSD",
+  "volume_24h": 41200.0
+ },
+ "kraken_snapshot:SOL": {
+  "high_24h": 193.2,
+  "last": 182.0,
+  "low_24h": 179.8,
+  "open_24h": 191.5,
+  "pair": "SOLUSD",
+  "volume_24h": 980000.0
+ },
+ "kraken_snapshot:XRP": {
+  "high_24h": 2.39,
+  "last": 2.31,
+  "low_24h": 2.28,
+  "open_24h": 2.36,
+  "pair": "XXRPZUSD",
+  "volume_24h": 51000000.0
+ },
+ "now": "2026-09-01T14:00:00+00:00",
+ "polymarket_top": [
+  {
+   "title": "Fed cuts rates at the December meeting?",
+   "volume24hr": 12300000.5
+  },
+  {
+   "title": "Bitcoin above $100k on December 31?",
+   "volume24hr": 8100000.25
+  },
+  {
+   "title": "US recession declared in 2027?",
+   "volume24hr": 2200000.0
+  }
+ ],
+ "reddit_comments:CryptoCurrency": [
+  {
+   "body": "BTC dominance climbing, alts bleeding",
+   "created_utc": 1788269520,
+   "score": 75
+  },
+  {
+   "body": "another SOL outage, unreal",
+   "created_utc": 1788267720,
+   "score": 60
+  }
+ ],
+ "reddit_comments:wallstreetbets": [
+  {
+   "body": "NVDA guidance was a monster beat",
+   "created_utc": 1788269100,
+   "score": 120
+  },
+  {
+   "body": "SMCI is a falling knife, stay away",
+   "created_utc": 1788268200,
+   "score": 90
+  }
+ ],
+ "reddit_posts:CryptoCurrency": [
+  {
+   "num_comments": 880,
+   "score": 3100,
+   "text": "bullish",
+   "title": "BTC breaking out, ETF inflows are insane",
+   "url": "https://www.reddit.com/r/CryptoCurrency/fixture"
+  },
+  {
+   "num_comments": 512,
+   "score": 1500,
+   "text": "network halted again",
+   "title": "Bearish on SOL after another outage",
+   "url": "https://www.reddit.com/r/CryptoCurrency/fixture"
+  },
+  {
+   "num_comments": 96,
+   "score": 400,
+   "text": "",
+   "title": "ETH staking yields look attractive here",
+   "url": "https://www.reddit.com/r/CryptoCurrency/fixture"
+  }
+ ],
+ "reddit_posts:wallstreetbets": [
+  {
+   "num_comments": 610,
+   "score": 2400,
+   "text": "beat and raise, bullish into next week",
+   "title": "NVDA calls printing after that guidance raise",
+   "url": "https://www.reddit.com/r/wallstreetbets/fixture"
+  },
+  {
+   "num_comments": 420,
+   "score": 1800,
+   "text": "auditor gone again, bearish",
+   "title": "SMCI puts are the play, this probe is bad",
+   "url": "https://www.reddit.com/r/wallstreetbets/fixture"
+  },
+  {
+   "num_comments": 230,
+   "score": 900,
+   "text": "",
+   "title": "PLTR to the moon? bullish on the government contracts",
+   "url": "https://www.reddit.com/r/wallstreetbets/fixture"
+  },
+  {
+   "num_comments": 140,
+   "score": 500,
+   "text": "",
+   "title": "DOGE pump incoming, meme coin season is back",
+   "url": "https://www.reddit.com/r/wallstreetbets/fixture"
+  }
+ ]
+}

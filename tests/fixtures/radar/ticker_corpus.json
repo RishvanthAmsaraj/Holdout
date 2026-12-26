@@ -1,0 +1,353 @@
+{
+ "_comment": "Hand-labelled headlines (synthetic, written for this test) over the default watchlist.",
+ "items": [
+  {
+   "text": "DOGE cuts 10,000 federal jobs",
+   "tickers": []
+  },
+  {
+   "text": "RTX 5090 review: Nvidia's fastest GPU",
+   "tickers": [
+    "NVDA"
+   ]
+  },
+  {
+   "text": "El sol sale a las 7",
+   "tickers": []
+  },
+  {
+   "text": "NVDA's earnings beat estimates",
+   "tickers": [
+    "NVDA"
+   ]
+  },
+  {
+   "text": "AMD, Intel rally",
+   "tickers": [
+    "AMD"
+   ]
+  },
+  {
+   "text": "Bitcoin tops $100,000 for the first time",
+   "tickers": [
+    "BTC"
+   ]
+  },
+  {
+   "text": "$SOL jumps 8% as DeFi activity returns",
+   "tickers": [
+    "SOL"
+   ]
+  },
+  {
+   "text": "Solana validators push a network upgrade",
+   "tickers": [
+    "SOL"
+   ]
+  },
+  {
+   "text": "The ripple effect of tariffs on retailers",
+   "tickers": []
+  },
+  {
+   "text": "Ripple wins partial ruling in SEC case; XRP rallies",
+   "tickers": [
+    "XRP"
+   ]
+  },
+  {
+   "text": "Ether staking deposits hit a record",
+   "tickers": [
+    "ETH"
+   ]
+  },
+  {
+   "text": "ETH price slides as ETF outflows mount",
+   "tickers": [
+    "ETH"
+   ]
+  },
+  {
+   "text": "Dogecoin climbs after an exchange listing",
+   "tickers": [
+    "DOGE"
+   ]
+  },
+  {
+   "text": "DOGE price spikes as memecoin traders return",
+   "tickers": [
+    "DOGE"
+   ]
+  },
+  {
+   "text": "Musk's DOGE team visits the Pentagon",
+   "tickers": []
+  },
+  {
+   "text": "Raytheon parent RTX wins a $2B Pentagon contract",
+   "tickers": [
+    "RTX"
+   ]
+  },
+  {
+   "text": "RTX 4090 prices fall ahead of a new GPU launch",
+   "tickers": []
+  },
+  {
+   "text": "Lockheed Martin downgraded on F-35 delays",
+   "tickers": [
+    "LMT"
+   ]
+  },
+  {
+   "text": "Palantir lands an Army software deal",
+   "tickers": [
+    "PLTR"
+   ]
+  },
+  {
+   "text": "PLTR shares jump after earnings",
+   "tickers": [
+    "PLTR"
+   ]
+  },
+  {
+   "text": "Super Micro Computer shares plunge as auditor resigns",
+   "tickers": [
+    "SMCI"
+   ]
+  },
+  {
+   "text": "SMCI files its delayed annual report",
+   "tickers": [
+    "SMCI"
+   ]
+  },
+  {
+   "text": "Vertiv raises outlook on data center cooling demand",
+   "tickers": [
+    "VRT"
+   ]
+  },
+  {
+   "text": "TSMC monthly revenue rises 12%",
+   "tickers": [
+    "TSM"
+   ]
+  },
+  {
+   "text": "Taiwan Semiconductor to build a third Arizona fab",
+   "tickers": [
+    "TSM"
+   ]
+  },
+  {
+   "text": "Broadcom unveils a new AI networking chip",
+   "tickers": [
+    "AVGO"
+   ]
+  },
+  {
+   "text": "AVGO hits an all-time high",
+   "tickers": [
+    "AVGO"
+   ]
+  },
+  {
+   "text": "S&P 500 closes at a record as yields fall",
+   "tickers": [
+    "SPY"
+   ]
+  },
+  {
+   "text": "SPY options volume surges before CPI",
+   "tickers": [
+    "SPY"
+   ]
+  },
+  {
+   "text": "Spy agencies warn of a new hacking campaign",
+   "tickers": []
+  },
+  {
+   "text": "Nasdaq 100 slips as megacaps pause",
+   "tickers": [
+    "QQQ"
+   ]
+  },
+  {
+   "text": "QQQ sees record inflows",
+   "tickers": [
+    "QQQ"
+   ]
+  },
+  {
+   "text": "Nvidia and AMD lead a chip rally",
+   "tickers": [
+    "NVDA",
+    "AMD"
+   ]
+  },
+  {
+   "text": "Bitcoin and Ethereum ETFs see combined $1B inflows",
+   "tickers": [
+    "BTC",
+    "ETH"
+   ]
+  },
+  {
+   "text": "Advanced Micro Devices beats on data center sales",
+   "tickers": [
+    "AMD"
+   ]
+  },
+  {
+   "text": "Supermicro stock sinks again",
+   "tickers": [
+    "SMCI"
+   ]
+  },
+  {
+   "text": "Microsoft and Alphabet report earnings",
+   "tickers": []
+  },
+  {
+   "text": "Gold hits a record as the dollar weakens",
+   "tickers": []
+  },
+  {
+   "text": "Oil prices rise on supply concerns",
+   "tickers": []
+  },
+  {
+   "text": "Tesla deliveries miss estimates",
+   "tickers": []
+  },
+  {
+   "text": "Apple unveils a new iPhone lineup",
+   "tickers": []
+  },
+  {
+   "text": "Fed holds rates steady, signals patience",
+   "tickers": []
+  },
+  {
+   "text": "Crypto market cap tops $3 trillion",
+   "tickers": []
+  },
+  {
+   "text": "Ethernet switch sales grow",
+   "tickers": []
+  },
+  {
+   "text": "Whether markets rally depends on jobs data",
+   "tickers": []
+  },
+  {
+   "text": "Solar stocks rally on policy hopes",
+   "tickers": []
+  },
+  {
+   "text": "Amdocs reports quarterly results",
+   "tickers": []
+  },
+  {
+   "text": "Lockheed's hypersonic test succeeds",
+   "tickers": [
+    "LMT"
+   ]
+  },
+  {
+   "text": "BTC miners sell as hashprice drops",
+   "tickers": [
+    "BTC"
+   ]
+  },
+  {
+   "text": "XRP ETF filing moves ahead",
+   "tickers": [
+    "XRP"
+   ]
+  },
+  {
+   "text": "$DOGE and $SOL lead weekend gains",
+   "tickers": [
+    "DOGE",
+    "SOL"
+   ]
+  },
+  {
+   "text": "Nvidia's Blackwell ramps; TSMC benefits",
+   "tickers": [
+    "NVDA",
+    "TSM"
+   ]
+  },
+  {
+   "text": "Spirit Aero shares fall",
+   "tickers": []
+  },
+  {
+   "text": "Vertex Pharmaceuticals gains",
+   "tickers": []
+  },
+  {
+   "text": "Palantir, Lockheed partner on defense AI",
+   "tickers": [
+    "PLTR",
+    "LMT"
+   ]
+  },
+  {
+   "text": "Super Micro, Nvidia expand partnership",
+   "tickers": [
+    "SMCI",
+    "NVDA"
+   ]
+  },
+  {
+   "text": "ETH Zurich researchers publish a new model",
+   "tickers": []
+  },
+  {
+   "text": "Coinbase lists a new SOL staking product",
+   "tickers": [
+    "SOL"
+   ]
+  },
+  {
+   "text": "Raytheon Technologies renamed RTX Corp",
+   "tickers": [
+    "RTX"
+   ]
+  },
+  {
+   "text": "Dogecoin rallies while the DOGE agency cuts budgets",
+   "tickers": [
+    "DOGE"
+   ]
+  },
+  {
+   "text": "RTX earnings beat; defense backlog grows",
+   "tickers": [
+    "RTX"
+   ]
+  },
+  {
+   "text": "Ripple Labs launches its RLUSD stablecoin",
+   "tickers": [
+    "XRP"
+   ]
+  },
+  {
+   "text": "Ether anesthetics in 19th-century surgery",
+   "tickers": []
+  },
+  {
+   "text": "Invesco QQQ trust tracks the Nasdaq 100",
+   "tickers": [
+    "QQQ"
+   ]
+  }
+ ]
+}

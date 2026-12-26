@@ -1,0 +1,13 @@
+--- a/tests/_netguard.py
++++ b/tests/_netguard.py
+@@ -1,6 +1,8 @@
+ """Block every non-loopback network operation (stdlib only).
+ 
+-Installed by ``tests/conftest.py`` at ``pytest_configure`` (so it covers collection and fixtures of every
+-scope, not just test bodies) and copied into a ``sitecustomize`` on ``PYTHONPATH`` so that Python
++Installed from this source file by ``tests/__init__.py``, which every test module imports whatever pytest's
++config files or options (never from cached bytecode), and by the ``qr_netguard`` pytest plugin
++(``tools/pytest-qr-netguard``) at ``pytest_configure``, so it covers collection and fixtures of every scope, not
++just test bodies; the plugin also copies it into a ``sitecustomize`` on ``PYTHONPATH`` so that Python
+ subprocesses started by tests are guarded too. TCP connect, UDP sendto/sendmsg and every resolver entry
+ point are patched, ``_socket.socket`` is pointed at the guarded class, and curl_cffi (libcurl, which yfinance

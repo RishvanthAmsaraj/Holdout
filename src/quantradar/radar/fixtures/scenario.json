@@ -1,0 +1,640 @@
+{
+ "_comment": "Synthetic offline scenario for tests and the zero-key demo. All headlines, posts, names and numbers are invented fixtures, not real market data.",
+ "crypto": {
+  "BTC": {
+   "pair": "XXBTZUSD",
+   "last": 97250.0,
+   "open_24h": 94100.0,
+   "high_24h": 97900.0,
+   "low_24h": 93800.0,
+   "volume_24h": 2150.5,
+   "hourly": [
+    95010.0,
+    95420.0,
+    96050.0,
+    96480.0,
+    96930.0,
+    97250.0
+   ]
+  },
+  "ETH": {
+   "pair": "XETHZUSD",
+   "last": 3420.0,
+   "open_24h": 3395.0,
+   "high_24h": 3460.0,
+   "low_24h": 3371.0,
+   "volume_24h": 41200.0,
+   "hourly": [
+    3402.0,
+    3410.0,
+    3398.0,
+    3415.0,
+    3411.0,
+    3420.0
+   ]
+  },
+  "SOL": {
+   "pair": "SOLUSD",
+   "last": 182.0,
+   "open_24h": 191.5,
+   "high_24h": 193.2,
+   "low_24h": 179.8,
+   "volume_24h": 980000.0,
+   "hourly": [
+    188.1,
+    186.9,
+    185.2,
+    184.0,
+    182.7,
+    182.0
+   ]
+  },
+  "XRP": {
+   "pair": "XXRPZUSD",
+   "last": 2.31,
+   "open_24h": 2.36,
+   "high_24h": 2.39,
+   "low_24h": 2.28,
+   "volume_24h": 51000000.0,
+   "hourly": [
+    2.34,
+    2.33,
+    2.33,
+    2.32,
+    2.31,
+    2.31
+   ]
+  },
+  "DOGE": {
+   "pair": "XDGUSD",
+   "last": 0.412,
+   "open_24h": 0.398,
+   "high_24h": 0.419,
+   "low_24h": 0.395,
+   "volume_24h": 310000000.0,
+   "hourly": [
+    0.405,
+    0.409,
+    0.407,
+    0.411,
+    0.413,
+    0.412
+   ]
+  }
+ },
+ "equities": {
+  "NVDA": {
+   "last": 188.4,
+   "prev_close": 181.0,
+   "open": 182.1,
+   "hourly": [
+    183.0,
+    184.6,
+    186.2,
+    187.5,
+    188.4
+   ]
+  },
+  "AVGO": {
+   "last": 362.5,
+   "prev_close": 355.1,
+   "open": 356.0,
+   "hourly": [
+    357.2,
+    358.9,
+    360.1,
+    361.8,
+    362.5
+   ]
+  },
+  "TSM": {
+   "last": 214.3,
+   "prev_close": 212.9,
+   "open": 213.1,
+   "hourly": [
+    213.5,
+    213.9,
+    213.6,
+    214.1,
+    214.3
+   ]
+  },
+  "AMD": {
+   "last": 151.2,
+   "prev_close": 152.0,
+   "open": 151.9,
+   "hourly": [
+    151.6,
+    151.0,
+    151.4,
+    151.1,
+    151.2
+   ]
+  },
+  "VRT": {
+   "last": 141.8,
+   "prev_close": 136.2,
+   "open": 137.0,
+   "hourly": [
+    138.1,
+    139.4,
+    140.2,
+    141.1,
+    141.8
+   ]
+  },
+  "SMCI": {
+   "last": 31.4,
+   "prev_close": 34.9,
+   "open": 33.8,
+   "hourly": [
+    33.1,
+    32.6,
+    32.0,
+    31.7,
+    31.4
+   ]
+  },
+  "PLTR": {
+   "last": 72.6,
+   "prev_close": 69.0,
+   "open": 69.4,
+   "hourly": [
+    70.1,
+    70.9,
+    71.6,
+    72.2,
+    72.6
+   ]
+  },
+  "LMT": {
+   "last": 452.0,
+   "prev_close": 465.3,
+   "open": 461.0,
+   "hourly": [
+    458.2,
+    456.1,
+    454.3,
+    452.9,
+    452.0
+   ]
+  },
+  "RTX": {
+   "last": 128.4,
+   "prev_close": 126.9,
+   "open": 127.0,
+   "hourly": [
+    127.4,
+    127.8,
+    128.0,
+    128.2,
+    128.4
+   ]
+  },
+  "SPY": {
+   "last": 602.1,
+   "prev_close": 599.8,
+   "open": 600.2,
+   "hourly": [
+    600.9,
+    601.3,
+    601.0,
+    601.7,
+    602.1
+   ]
+  },
+  "QQQ": {
+   "last": 521.4,
+   "prev_close": 523.9,
+   "open": 523.5,
+   "hourly": [
+    523.0,
+    522.4,
+    522.0,
+    521.7,
+    521.4
+   ]
+  }
+ },
+ "fear_greed": {
+  "value": 62,
+  "classification": "Greed",
+  "prev_value": 55
+ },
+ "global": {
+  "mcap_usd": 3410000000000.0,
+  "mcap_24h_pct": 2.3,
+  "btc_dominance": 57.2
+ },
+ "polymarket": [
+  {
+   "title": "Fed cuts rates at the December meeting?",
+   "volume24hr": 12300000.5
+  },
+  {
+   "title": "Bitcoin above $100k on December 31?",
+   "volume24hr": 8100000.25
+  },
+  {
+   "title": "US recession declared in 2027?",
+   "volume24hr": 2200000.0
+  }
+ ],
+ "news": {
+  "crypto": [
+   {
+    "title": "Bitcoin rallies to a record high as spot ETF inflows surge",
+    "source": "Example Wire",
+    "minutes_ago": 35
+   },
+   {
+    "title": "Ethereum holds steady as staking demand offsets outflows",
+    "source": "Sample Daily",
+    "minutes_ago": 80
+   },
+   {
+    "title": "Solana network outage halts block production for hours",
+    "source": "Example Wire",
+    "minutes_ago": 50
+   },
+   {
+    "title": "Solana DeFi exploit drains $40M from a lending protocol",
+    "source": "Placeholder Times",
+    "minutes_ago": 95
+   }
+  ],
+  "meme coins": [
+   {
+    "title": "Dogecoin price jumps as meme coin traders pile in",
+    "source": "Sample Daily",
+    "minutes_ago": 40
+   },
+   {
+    "title": "XRP slips after a court filing delay",
+    "source": "Example Wire",
+    "minutes_ago": 120
+   }
+  ],
+  "semiconductors": [
+   {
+    "title": "Nvidia beats estimates and raises guidance on data center demand",
+    "source": "Example Wire",
+    "minutes_ago": 25
+   },
+   {
+    "title": "Broadcom shares climb on AI networking orders",
+    "source": "Sample Daily",
+    "minutes_ago": 70
+   },
+   {
+    "title": "TSMC monthly sales rise 12% from a year earlier",
+    "source": "Placeholder Times",
+    "minutes_ago": 200
+   },
+   {
+    "title": "Super Micro Computer shares plunge after auditor resigns; probe widens",
+    "source": "Example Wire",
+    "minutes_ago": 45
+   }
+  ],
+  "data center": [
+   {
+    "title": "Vertiv wins a large data center cooling contract",
+    "source": "Sample Daily",
+    "minutes_ago": 60
+   },
+   {
+    "title": "AMD unveils a new accelerator; analysts split on pricing",
+    "source": "Example Wire",
+    "minutes_ago": 150
+   }
+  ],
+  "defense stocks": [
+   {
+    "title": "Lockheed Martin downgraded on F-35 delivery delays",
+    "source": "Placeholder Times",
+    "minutes_ago": 55
+   },
+   {
+    "title": "RTX shares rise after it lands a Pentagon missile contract",
+    "source": "Example Wire",
+    "minutes_ago": 85
+   }
+  ],
+  "stock market": [
+   {
+    "title": "S&P 500 edges higher as rate-cut bets firm",
+    "source": "Sample Daily",
+    "minutes_ago": 30
+   },
+   {
+    "title": "Nasdaq 100 slips as megacap tech pauses",
+    "source": "Example Wire",
+    "minutes_ago": 65
+   },
+   {
+    "title": "Palantir stock soars on a new government AI deal",
+    "source": "Placeholder Times",
+    "minutes_ago": 75
+   }
+  ]
+ },
+ "reddit_posts": {
+  "wallstreetbets": [
+   {
+    "title": "NVDA calls printing after that guidance raise",
+    "selftext": "beat and raise, bullish into next week",
+    "score": 2400,
+    "num_comments": 610,
+    "minutes_ago": 40
+   },
+   {
+    "title": "SMCI puts are the play, this probe is bad",
+    "selftext": "auditor gone again, bearish",
+    "score": 1800,
+    "num_comments": 420,
+    "minutes_ago": 55
+   },
+   {
+    "title": "PLTR to the moon? bullish on the government contracts",
+    "selftext": "",
+    "score": 900,
+    "num_comments": 230,
+    "minutes_ago": 90
+   },
+   {
+    "title": "DOGE pump incoming, meme coin season is back",
+    "selftext": "",
+    "score": 500,
+    "num_comments": 140,
+    "minutes_ago": 100
+   }
+  ],
+  "stocks": [
+   {
+    "title": "Thoughts on VRT after the cooling contract win?",
+    "selftext": "looks like a breakout",
+    "score": 300,
+    "num_comments": 85,
+    "minutes_ago": 70
+   },
+   {
+    "title": "Is LMT oversold after the downgrade?",
+    "selftext": "delays keep piling up",
+    "score": 250,
+    "num_comments": 77,
+    "minutes_ago": 95
+   }
+  ],
+  "CryptoCurrency": [
+   {
+    "title": "BTC breaking out, ETF inflows are insane",
+    "selftext": "bullish",
+    "score": 3100,
+    "num_comments": 880,
+    "minutes_ago": 30
+   },
+   {
+    "title": "Bearish on SOL after another outage",
+    "selftext": "network halted again",
+    "score": 1500,
+    "num_comments": 512,
+    "minutes_ago": 60
+   },
+   {
+    "title": "ETH staking yields look attractive here",
+    "selftext": "",
+    "score": 400,
+    "num_comments": 96,
+    "minutes_ago": 130
+   }
+  ],
+  "Solana": [
+   {
+    "title": "Validators restarting again, rough week for $SOL",
+    "selftext": "outage plus an exploit",
+    "score": 800,
+    "num_comments": 260,
+    "minutes_ago": 45
+   }
+  ]
+ },
+ "reddit_comments": {
+  "wallstreetbets": [
+   {
+    "body": "NVDA guidance was a monster beat",
+    "score": 120,
+    "minutes_ago": 35
+   },
+   {
+    "body": "SMCI is a falling knife, stay away",
+    "score": 90,
+    "minutes_ago": 50
+   }
+  ],
+  "CryptoCurrency": [
+   {
+    "body": "BTC dominance climbing, alts bleeding",
+    "score": 75,
+    "minutes_ago": 28
+   },
+   {
+    "body": "another SOL outage, unreal",
+    "score": 60,
+    "minutes_ago": 58
+   }
+  ],
+  "stocks": [],
+  "Solana": [
+   {
+    "body": "this outage hurts $SOL sentiment",
+    "score": 40,
+    "minutes_ago": 47
+   }
+  ]
+ },
+ "congress": [
+  {
+   "member": "Rep. A. Example",
+   "chamber": "House",
+   "trade_type": "buy",
+   "amount": "$15,001 - $50,000",
+   "tx_days_ago": 18,
+   "disclosed_days_ago": 3,
+   "asset": "NVIDIA Corporation (NVDA)",
+   "ticker": "NVDA"
+  },
+  {
+   "member": "Sen. B. Sample",
+   "chamber": "Senate",
+   "trade_type": "sell",
+   "amount": "$1,001 - $15,000",
+   "tx_days_ago": 25,
+   "disclosed_days_ago": 5,
+   "asset": "Super Micro Computer Inc (SMCI)",
+   "ticker": "SMCI"
+  },
+  {
+   "member": "Rep. C. Placeholder",
+   "chamber": "House",
+   "trade_type": "buy",
+   "amount": "$1,001 - $15,000",
+   "tx_days_ago": 30,
+   "disclosed_days_ago": 9,
+   "asset": "Lockheed Martin Corp (LMT)",
+   "ticker": "LMT"
+  }
+ ],
+ "rss": {
+  "https://feeds.quantradar.invalid/markets.xml": {
+   "title": "Example Markets Feed",
+   "items": [
+    {
+     "title": "Treasury yields fall as inflation cools",
+     "minutes_ago": 40
+    },
+    {
+     "title": "Oil steadies ahead of a producers meeting",
+     "minutes_ago": 110
+    }
+   ]
+  }
+ },
+ "sec_facts": {
+  "NVDA": {
+   "cik": 1045810,
+   "facts": {
+    "us-gaap": {
+     "EarningsPerShareDiluted": {
+      "units": {
+       "USD/shares": [
+        {
+         "val": 1.19,
+         "end": "2024-01-28",
+         "filed": "2024-02-21",
+         "form": "10-K",
+         "fp": "FY"
+        },
+        {
+         "val": 2.94,
+         "end": "2025-01-26",
+         "filed": "2025-02-26",
+         "form": "10-K",
+         "fp": "FY"
+        }
+       ]
+      }
+     },
+     "Revenues": {
+      "units": {
+       "USD": [
+        {
+         "val": 60922000000.0,
+         "end": "2024-01-28",
+         "filed": "2024-02-21",
+         "form": "10-K",
+         "fp": "FY"
+        },
+        {
+         "val": 130497000000.0,
+         "end": "2025-01-26",
+         "filed": "2025-02-26",
+         "form": "10-K",
+         "fp": "FY"
+        }
+       ]
+      }
+     },
+     "Liabilities": {
+      "units": {
+       "USD": [
+        {
+         "val": 32274000000.0,
+         "end": "2025-01-26",
+         "filed": "2025-02-26",
+         "form": "10-K",
+         "fp": "FY"
+        },
+        {
+         "val": 41411000000.0,
+         "end": "2025-10-26",
+         "filed": "2025-11-19",
+         "form": "10-Q",
+         "fp": "Q3"
+        }
+       ]
+      }
+     },
+     "StockholdersEquity": {
+      "units": {
+       "USD": [
+        {
+         "val": 79327000000.0,
+         "end": "2025-01-26",
+         "filed": "2025-02-26",
+         "form": "10-K",
+         "fp": "FY"
+        },
+        {
+         "val": 118897000000.0,
+         "end": "2025-10-26",
+         "filed": "2025-11-19",
+         "form": "10-Q",
+         "fp": "Q3"
+        }
+       ]
+      }
+     }
+    },
+    "dei": {
+     "EntityCommonStockSharesOutstanding": {
+      "units": {
+       "shares": [
+        {
+         "val": 24300000000.0,
+         "end": "2025-11-14",
+         "filed": "2025-11-19",
+         "form": "10-Q",
+         "fp": "Q3"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "PLTR": {
+   "cik": 1321655,
+   "facts": {
+    "us-gaap": {
+     "EarningsPerShareDiluted": {
+      "units": {
+       "USD/shares": [
+        {
+         "val": -0.01,
+         "end": "2022-12-31",
+         "filed": "2023-02-21",
+         "form": "10-K",
+         "fp": "FY"
+        }
+       ]
+      }
+     },
+     "Revenues": {
+      "units": {
+       "USD": [
+        {
+         "val": 1906000000.0,
+         "end": "2022-12-31",
+         "filed": "2023-02-21",
+         "form": "10-K",
+         "fp": "FY"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

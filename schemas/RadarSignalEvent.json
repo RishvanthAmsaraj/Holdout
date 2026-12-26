@@ -1,0 +1,260 @@
+{
+  "$defs": {
+    "AssetClass": {
+      "enum": [
+        "equity",
+        "crypto"
+      ],
+      "title": "AssetClass",
+      "type": "string"
+    },
+    "Direction": {
+      "enum": [
+        "long",
+        "short",
+        "neutral"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "Levels": {
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entry"
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "title": "Levels",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "collectors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Collectors",
+          "type": "array"
+        },
+        "content_hashes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Content Hashes",
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "prompt_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Hash"
+        },
+        "response_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Hash"
+        },
+        "synthesizer": {
+          "title": "Synthesizer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "synthesizer"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "as_of": {
+      "format": "date-time",
+      "title": "As Of",
+      "type": "string"
+    },
+    "asset_class": {
+      "$ref": "#/$defs/AssetClass"
+    },
+    "attribution": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Attribution",
+      "type": "object"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
+    "conviction": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conviction",
+      "type": "number"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    },
+    "direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "RadarSignalEvent",
+      "default": "RadarSignalEvent",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "freshness_s": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Freshness S",
+      "type": "object"
+    },
+    "horizon": {
+      "default": "n/a",
+      "title": "Horizon",
+      "type": "string"
+    },
+    "injection_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Injection Flags",
+      "type": "array"
+    },
+    "levels": {
+      "$ref": "#/$defs/Levels"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "signal_id": {
+      "title": "Signal Id",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "symbol": {
+      "title": "Symbol",
+      "type": "string"
+    },
+    "thesis": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Thesis",
+      "type": "string"
+    },
+    "ts_event": {
+      "format": "date-time",
+      "title": "Ts Event",
+      "type": "string"
+    },
+    "ts_ingest": {
+      "format": "date-time",
+      "title": "Ts Ingest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts_event",
+    "source",
+    "symbol",
+    "asset_class",
+    "direction",
+    "conviction",
+    "provenance",
+    "as_of"
+  ],
+  "title": "RadarSignalEvent",
+  "type": "object"
+}

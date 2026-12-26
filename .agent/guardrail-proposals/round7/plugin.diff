@@ -1,0 +1,53 @@
+--- a/tools/pytest-qr-netguard/src/qr_pytest_netguard/__init__.py	2026-12-13 01:41:53.026707185 +0000
++++ b/tools/pytest-qr-netguard/src/qr_pytest_netguard/__init__.py	2026-12-13 01:41:53.067643956 +0000
+@@ -1,10 +1,22 @@
+ """QuantRadar's offline test harness as a pytest plugin (dev-only, never published).
+ 
+ pytest loads this module through its ``pytest11`` entry point (``qr_netguard``) for every run in the project's
+-environment, whatever the rootdir, the config file or ``confcutdir``. So a config file dropped below
+-``tests/``, which makes pytest skip ``tests/conftest.py``, cannot switch the network guard off (Phase 1
+-review R4-02). Only ``-p no:qr_netguard``, ``--disable-plugin-autoload`` or ``PYTEST_DISABLE_PLUGIN_AUTOLOAD``
+-drop it: the Bash hook refuses those, and ``tests/conftest.py`` refuses to run without the plugin.
++environment, whatever the rootdir. Options can still drop it: ``-p no:qr_netguard`` (on the command line, in any
++config file's ``addopts``, in ``PYTEST_ADDOPTS``), ``--disable-plugin-autoload`` or
++``PYTEST_DISABLE_PLUGIN_AUTOLOAD``. So it is not the only layer: ``tests/__init__.py``, which every test module
++imports (every test directory is a package), installs the same guard from source whatever pytest's options,
++and CI pins ``-c pyproject.toml`` and runs in a network namespace that has only loopback (Phase 1 review R5-02,
++R6-02).
++
++It refuses to run with a bytecode prefix (``PYTHONPYCACHEPREFIX``, ``-X pycache_prefix``), where a planted
++``.pyc`` could stand in for ``tests/__init__.py`` out of the lock's sight, and when the ``tests`` package's
++origin is not the checkout's ``tests/__init__.py`` (a native extension planted next to it, R6-01, R6-03).
++
++What it cannot see (R7-14): an unchecked-hash ``.pyc`` in ``tests/__pycache__`` keeps the ``.py`` as its
++origin, so it runs in place of the source unnoticed here (the lock flags that directory and CI fails on such a
++file); and what pytest runs as ``qr_netguard`` is decided by the virtual environment's ``.pth`` and
++``dist-info``, which an agent's user can write and no lock covers. Both are in-process residuals; the
++boundary for offline tests is CI's network namespace.
+ 
+ At ``pytest_configure`` it installs ``tests/_netguard.py`` from the checkout it was installed from (an editable
+ install, so this file lives in that checkout), removes proxy variables for the session, and puts a
+@@ -59,12 +71,23 @@
+     """``tests._netguard`` of the checkout, imported once under its package name, so the conftest, the tests
+     and this plugin share one module (one ``OfflineError`` class, one allowance)."""
+     if not _loaded:
++        if sys.pycache_prefix is not None:
++            raise pytest.UsageError(
++                f"{PLUGIN_NAME}: refusing to run with a bytecode prefix ({sys.pycache_prefix}): bytecode there "
++                "could stand in for the offline guard's installer"
++            )
+         root = checkout()
+         if str(root) not in sys.path:
+             sys.path.insert(0, str(root))
+         module = importlib.import_module("tests._netguard")
+         if Path(module.__file__ or "").resolve() != root / "tests" / "_netguard.py":
+             raise pytest.UsageError(f"{PLUGIN_NAME}: `tests._netguard` resolved to {module.__file__}, not {root}")
++        package = sys.modules.get("tests")
++        origin = getattr(getattr(package, "__spec__", None), "origin", None)
++        if origin is None or Path(origin).resolve() != root / "tests" / "__init__.py":
++            raise pytest.UsageError(
++                f"{PLUGIN_NAME}: the `tests` package was loaded from {origin}, not from {root}/tests/__init__.py"
++            )
+         _loaded.append(module)
+     return _loaded[0]
+ 

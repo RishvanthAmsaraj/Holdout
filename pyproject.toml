@@ -1,0 +1,193 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quantradar"
+version = "0.1.0"
+description = "Self-hosted quant research, agent-agnostic market-intelligence radar and staged execution behind a deterministic risk firewall."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Rishvanth Amsaraj" }]
+keywords = ["quant", "backtesting", "walk-forward", "deflated-sharpe", "mcp", "risk-management", "market-sentiment"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.11",
+    "pydantic-settings>=2.10",
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "duckdb>=1.1",
+    "pyarrow>=17",
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "vaderSentiment>=3.3",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+    "apscheduler>=3.10,<4",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+data = ["yfinance>=0.2.50", "ccxt>=4.4", "edgartools>=3.0", "exchange-calendars>=4.5"]
+mcp = ["mcp>=2.3,<3", "pyjwt[crypto]>=2.8"]
+brokers = ["alpaca-py>=0.30", "ccxt>=4.4"]
+# Heavy or license-sensitive extras stay out of [all]: install them explicitly.
+ml = ["torch>=2.4"]
+portfolio = ["riskfolio-lib>=6.0", "pyportfolioopt>=1.5"]
+ibkr = ["ib_async>=1.0"]
+all = ["quantradar[data,mcp,brokers]"]
+
+[project.scripts]
+quantradar = "quantradar.app.cli:main"
+
+[project.urls]
+Source = "https://github.com/RishvanthAmsaraj/quantradar"
+
+[project.entry-points."quantradar.collectors"]
+kraken_ticker = "quantradar.radar.collectors.kraken:KrakenTickerCollector"
+kraken_ohlc = "quantradar.radar.collectors.kraken:KrakenOHLCCollector"
+congress = "quantradar.radar.collectors.congress:CongressCollector"
+gnews = "quantradar.radar.collectors.gnews:GoogleNewsCollector"
+reddit_posts = "quantradar.radar.collectors.arctic_shift:RedditPostsCollector"
+reddit_comments = "quantradar.radar.collectors.arctic_shift:RedditCommentsCollector"
+alpaca_bars = "quantradar.radar.collectors.alpaca_data:AlpacaBarsCollector"
+alpaca_snapshot = "quantradar.radar.collectors.alpaca_data:AlpacaSnapshotCollector"
+fear_greed = "quantradar.radar.collectors.sentiment_indices:FearGreedCollector"
+coingecko_global = "quantradar.radar.collectors.sentiment_indices:CoinGeckoGlobalCollector"
+polymarket = "quantradar.radar.collectors.polymarket:PolymarketCollector"
+edgar_insider = "quantradar.radar.collectors.edgar_insider:EdgarInsiderCollector"
+edgar_13f = "quantradar.radar.collectors.edgar_insider:Edgar13FCollector"
+edgar_facts = "quantradar.radar.collectors.edgar_facts:EdgarFactsCollector"
+rss = "quantradar.radar.collectors.rss:RSSCollector"
+stooq_quote = "quantradar.radar.collectors.stooq:StooqQuoteCollector"
+stocktwits = "quantradar.radar.collectors.optional:StockTwitsCollector"
+google_trends = "quantradar.radar.collectors.optional:GoogleTrendsCollector"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5",
+    "anyio>=4.4",
+    "hypothesis>=6.100",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "import-linter>=2.0",
+    "types-PyYAML",
+    "qr-pytest-netguard",  # the offline test guard (tools/pytest-qr-netguard)
+    "hatchling>=1.27",  # the build backend and its editable support, locked: CI builds the project offline, in
+    "editables>=0.5",  # the sandbox, from these (no build runs online, Phase 1 review R9-02)
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantradar"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.sources]
+qr-pytest-netguard = { path = "tools/pytest-qr-netguard", editable = true }
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["legacy", ".agent/phase0"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S"]
+ignore = ["RUF001", "RUF002", "RUF003", "S101", "S311", "S603", "S607", "SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S110", "S113", "B017"]
+".claude/hooks/**" = ["S"]
+"scripts/**" = ["S"]
+# Query text interpolates only constant identifiers and "?" placeholders; values are bound parameters.
+"src/quantradar/data_hub/pit_store.py" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = false
+mypy_path = "src"
+packages = ["quantradar"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "pandas.*", "yfinance.*", "ccxt.*", "feedparser.*", "vaderSentiment.*", "edgar.*", "sklearn.*", "scipy.*",
+    "exchange_calendars.*", "alpaca.*", "apscheduler.*", "torch.*", "pyarrow.*", "ib_async.*",
+    "riskfolio.*", "pypfopt.*", "openai.*", "anthropic.*", "google.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-m", "not network and not slow", "-p", "no:cacheprovider"]
+anyio_mode = "auto"  # every async test runs on anyio (asyncio backend, see tests/conftest.py)
+markers = [
+    "network: needs the internet; never runs in CI",
+    "slow: long-running benchmark",
+]
+filterwarnings = ["ignore::DeprecationWarning:vaderSentiment.*"]
+
+[tool.coverage.run]
+source = ["quantradar"]
+omit = ["src/quantradar/quant/ml/lstm_torch.py"]
+
+[tool.importlinter]
+root_package = "quantradar"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Planes are layered: app > execution > radar > quant > data_hub > core"
+type = "layers"
+layers = [
+    "quantradar.app",
+    "quantradar.execution",
+    "quantradar.radar",
+    "quantradar.quant",
+    "quantradar.data_hub",
+    "quantradar.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Radar (incl. the MCP server) and quant can never reach execution"
+type = "forbidden"
+source_modules = ["quantradar.radar", "quantradar.quant", "quantradar.data_hub", "quantradar.core"]
+forbidden_modules = ["quantradar.execution"]
+
+[[tool.importlinter.contracts]]
+# Fail-closed: every plane and every execution submodule is a source, so a NEW module that imports a broker
+# breaks the contract. Only the OMS (and the broker package itself) are exempt. tests/test_import_contracts.py
+# proves a probe module breaks it.
+name = "Only the OMS imports broker adapters"
+type = "forbidden"
+source_modules = ["quantradar.app", "quantradar.radar", "quantradar.quant", "quantradar.data_hub", "quantradar.core",
+                  "quantradar.execution.*"]
+forbidden_modules = ["quantradar.execution.brokers"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "quantradar.execution.oms -> quantradar.execution.brokers",
+    "quantradar.execution.oms -> quantradar.execution.brokers.**",
+    "quantradar.execution.brokers.** -> quantradar.execution.brokers",
+    "quantradar.execution.brokers.** -> quantradar.execution.brokers.**",
+]
+
+[[tool.importlinter.contracts]]
+name = "The risk engine never imports LLM SDKs or synthesizers"
+type = "forbidden"
+source_modules = ["quantradar.execution.risk"]
+forbidden_modules = ["quantradar.radar", "openai", "anthropic", "google", "mcp", "httpx"]

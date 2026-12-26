@@ -1,0 +1,245 @@
+{
+  "$defs": {
+    "AssetClass": {
+      "enum": [
+        "equity",
+        "crypto"
+      ],
+      "title": "AssetClass",
+      "type": "string"
+    },
+    "ExecutionMode": {
+      "enum": [
+        "BACKTEST",
+        "SHADOW",
+        "PAPER",
+        "LIVE"
+      ],
+      "title": "ExecutionMode",
+      "type": "string"
+    },
+    "OrderType": {
+      "enum": [
+        "market",
+        "limit",
+        "stop",
+        "stop_limit"
+      ],
+      "title": "OrderType",
+      "type": "string"
+    },
+    "Origin": {
+      "enum": [
+        "strategy",
+        "agent",
+        "human"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "Side": {
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "title": "Side",
+      "type": "string"
+    },
+    "TimeInForce": {
+      "enum": [
+        "day",
+        "gtc",
+        "ioc"
+      ],
+      "title": "TimeInForce",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "asset_class": {
+      "$ref": "#/$defs/AssetClass",
+      "default": "equity"
+    },
+    "attribution": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Attribution",
+      "type": "object"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "StrategyIntentEvent",
+      "default": "StrategyIntentEvent",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "hypothesis": {
+      "default": "",
+      "title": "Hypothesis",
+      "type": "string"
+    },
+    "intent_id": {
+      "title": "Intent Id",
+      "type": "string"
+    },
+    "limit_price": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limit Price"
+    },
+    "mode": {
+      "$ref": "#/$defs/ExecutionMode",
+      "default": "SHADOW"
+    },
+    "order_type": {
+      "$ref": "#/$defs/OrderType",
+      "default": "market"
+    },
+    "origin": {
+      "$ref": "#/$defs/Origin",
+      "default": "strategy"
+    },
+    "quantity": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quantity"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "side": {
+      "$ref": "#/$defs/Side"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "stop_price": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stop Price"
+    },
+    "strategy_id": {
+      "title": "Strategy Id",
+      "type": "string"
+    },
+    "strategy_params_hash": {
+      "default": "",
+      "maxLength": 64,
+      "title": "Strategy Params Hash",
+      "type": "string"
+    },
+    "strategy_version": {
+      "default": "0",
+      "title": "Strategy Version",
+      "type": "string"
+    },
+    "symbol": {
+      "title": "Symbol",
+      "type": "string"
+    },
+    "target_weight": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Weight"
+    },
+    "tif": {
+      "$ref": "#/$defs/TimeInForce",
+      "default": "day"
+    },
+    "ts_event": {
+      "format": "date-time",
+      "title": "Ts Event",
+      "type": "string"
+    },
+    "ts_ingest": {
+      "format": "date-time",
+      "title": "Ts Ingest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts_event",
+    "source",
+    "strategy_id",
+    "symbol",
+    "side"
+  ],
+  "title": "StrategyIntentEvent",
+  "type": "object"
+}

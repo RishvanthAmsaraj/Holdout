@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Macro Wire</title>
+<item><title>Fed holds rates steady</title><link>https://example.test/a</link><pubDate>Mon, 05 Jan 2026 14:00:00 GMT</pubDate><description>Policy unchanged.</description></item>
+<item><title>Payrolls beat estimates</title><link>https://example.test/b</link><pubDate>Fri, 09 Jan 2026 13:30:00 GMT</pubDate></item>
+<item><title>No date item</title><link>https://example.test/c</link></item>
+</channel></rss>

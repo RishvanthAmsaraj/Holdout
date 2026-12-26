@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/**/.env.*)",
+      "Read(/**/*.env)",
+      "Read(/**/.envrc)",
+      "Read(/secrets/**)",
+      "Read(~/.hermes/.env)",
+      "Edit(/**/.env)",
+      "Edit(/**/.env.*)",
+      "Edit(/**/*.env)",
+      "Edit(/**/.envrc)",
+      "Edit(/secrets/**)",
+      "Bash(quantradar trade live *)",
+      "Bash(quantradar kill-switch clear *)",
+      "Bash(uv run quantradar trade live *)",
+      "Bash(uv run quantradar kill-switch clear *)",
+      "Edit(/.claude/**)",
+      "Edit(/tests/_netguard.py)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(docker *)",
+      "Bash(uv add *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_bash.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_write.py"
+          }
+        ]
+      }
+    ]
+  }
+}

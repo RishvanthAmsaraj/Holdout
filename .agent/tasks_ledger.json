@@ -1,0 +1,1897 @@
+{
+  "schema_version": 1,
+  "project": "quantradar",
+  "spec": "SPEC.md",
+  "updated": "2026-11-29",
+  "conventions": {
+    "cwd": "repository root",
+    "environment": "Phase 0 commands need python3, bash and uv only; Phase 1+ commands run in the uv-managed project environment (uv sync --all-extras)",
+    "passes_rule": "Set passes=true only after running verification_command and observing exit code 0; append the run to history",
+    "review_rule": "Each phase ends with a fresh-context cold review written to .agent/reviews/phaseN.md ending in 'VERDICT: APPROVE'",
+    "validator": "python3 -I .agent/validate_ledger.py"
+  },
+  "verification_requirements": {
+    "VR-1": "Look-ahead leak test: modifying bars t+1..t+k leaves signals and feature scaling at t bit-identical",
+    "VR-2": "Overfitting gate: random-walk noise FAILs DSR/PBO certification; a planted signal PASSes under transaction costs",
+    "VR-3": "Risk firewall and kill switch: oversized orders, agent loops and drawdown breaches rejected with HITL bundles; kill switch cancels open simulated orders and blocks routing",
+    "VR-4": "Radar decoupling and sanitization: runs with zero Hermes config, serves valid JSON-RPC MCP responses (CONCISE and DETAILED), strips hidden Unicode payloads",
+    "VR-5": "End-to-end dry run: one documented command runs fixture data -> radar -> strategy -> risk -> paper broker -> audit -> dashboard"
+  },
+  "phases": {
+    "0": "Audit and plan (SPEC.md, ledger) - stop for approval",
+    "1": "Foundation and data/event core",
+    "2": "Agent-agnostic radar and MCP server",
+    "3": "Quant engine and forensic backtest referee",
+    "4": "Deterministic risk, kill switch and staged brokers",
+    "5": "Unified dashboard, CLI, trade memory, Docker and cold review"
+  },
+  "tasks": [
+    {
+      "id": "P0-01",
+      "phase": 0,
+      "title": "Audit every file in both repos and write SPEC.md",
+      "acceptance_criteria": [
+        "SPEC.md exists and contains: inventory (tables, config/env, routes, ML I/O, strategy interfaces), Hermes coupling diagnosis + decoupling plan, QTB gap audit, target architecture + dependency stack, delivery plan",
+        "Every 'observed' claim is backed by a probe in .agent/phase0/"
+      ],
+      "verification_command": "test -f SPEC.md && for h in '## 1. Inventory' '## 2. Hermes coupling' '## 3. Quant-Trading-Bot audit' '## 4. Target architecture' '## 5. Delivery plan' '## 6. Decisions'; do grep -qF \"$h\" SPEC.md || exit 1; done",
+      "passes": true,
+      "depends_on": [],
+      "verifies": []
+    },
+    {
+      "id": "P0-02",
+      "phase": 0,
+      "title": "Populate .agent/tasks_ledger.json with atomic Phase 1-5 tasks",
+      "acceptance_criteria": [
+        "Every task has id, phase, title, acceptance_criteria, verification_command, passes (false for Phases 1-5)",
+        "Dependencies reference existing, same-or-earlier-phase tasks with no cycles",
+        "VR-1..VR-5 are each covered by at least one task"
+      ],
+      "verification_command": "python3 -I .agent/validate_ledger.py",
+      "passes": true,
+      "depends_on": [
+        "P0-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P0-03",
+      "phase": 0,
+      "title": "Reproduce the audit findings with offline probes",
+      "acceptance_criteria": [
+        "probe_qtb.py and probe_sr.py run against throwaway copies (originals untouched) with all network calls stubbed",
+        "reproduce.sh confirms every deterministic finding cited in SPEC.md Appendix A"
+      ],
+      "verification_command": "bash .agent/phase0/reproduce.sh",
+      "passes": true,
+      "depends_on": [],
+      "verifies": []
+    },
+    {
+      "id": "P1-01",
+      "phase": 1,
+      "title": "Scaffold the monorepo and packaging",
+      "acceptance_criteria": [
+        "pyproject.toml (hatchling, src layout): name 'quantradar', requires-python '>=3.12', extras data, mcp, llm, ml, portfolio, brokers, ibkr, dev, all (all excludes ibkr)",
+        "uv.lock committed and `uv sync --all-extras` succeeds on Python 3.12",
+        "Legacy repos moved unchanged to legacy/ (hash manifest .agent/phase0/legacy_manifest.sha256 verifies)",
+        "Each plane (core, data_hub, radar, quant, execution, app) imports with core dependencies only",
+        "MIT LICENSE at repo root (pending D4 confirmation)"
+      ],
+      "verification_command": "uv lock --check && uv run pytest tests/test_packaging.py -q && sha256sum --quiet -c .agent/phase0/legacy_manifest.sha256",
+      "passes": true,
+      "depends_on": [
+        "P0-01",
+        "P0-02",
+        "P0-03"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-02",
+      "phase": 1,
+      "title": "Write CLAUDE.md (<150 lines)",
+      "acceptance_criteria": [
+        "Sections: Commands (exact uv commands), Layout & ownership, Conventions (PIT via as_of_timestamp, orders only via RiskEngine, offline tests, append-only migrations, ledger rules), Safety pointer to .claude/settings.json",
+        "No code explanations that can be read from the repository"
+      ],
+      "verification_command": "test \"$(wc -l < CLAUDE.md)\" -lt 150 && uv run pytest tests/test_repo_hygiene.py -q -k claude_md",
+      "passes": true,
+      "depends_on": [
+        "P1-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-03",
+      "phase": 1,
+      "title": "Add .claude guardrails: deny rules and PreToolUse hooks",
+      "acceptance_criteria": [
+        "settings.json carries the deny/ask rules of SPEC §4.11",
+        "guard_bash.py exits 2 with a stderr reason for live-trading, kill-switch-clear, secret-reading and network-guard-bypass commands, and 0 otherwise",
+        "guard_write.py blocks writes to .env*/secrets/** and content matching credential patterns",
+        "Hooks are stdlib-only and tested by piping sample hook JSON on stdin"
+      ],
+      "verification_command": "uv run pytest tests/test_claude_hooks.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-04",
+      "phase": 1,
+      "title": "Secret and data hygiene",
+      "acceptance_criteria": [
+        ".gitignore covers .env*, data/ (incl. *.db, *.db-wal, *.db-shm, alerts_queue*), results/ and caches",
+        "config/env.example lists every environment variable with empty values",
+        "scripts/scan_secrets.py (stdlib) scans tracked files; pre-commit runs it",
+        "No legacy personal paths or recipient details copied into src/ or docs/"
+      ],
+      "verification_command": "uv run python scripts/scan_secrets.py --all && uv run pytest tests/test_repo_hygiene.py -q -k 'gitignore or env_example'",
+      "passes": true,
+      "depends_on": [
+        "P1-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-05",
+      "phase": 1,
+      "title": "Offline, deterministic test harness",
+      "acceptance_criteria": [
+        "Autouse fixture in tests/conftest.py blocks outbound sockets except loopback",
+        "Seeds fixed per test; 'network' and 'slow' markers registered; network tests deselected by default and never run in CI",
+        "tests/fixtures/README.md documents provenance of every fixture"
+      ],
+      "verification_command": "uv run pytest tests/test_offline_guard.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-06",
+      "phase": 1,
+      "title": "Typed configuration (core.config)",
+      "acceptance_criteria": [
+        "pydantic-settings model with layered sources: defaults -> YAML -> QR_* env -> CLI overrides; unknown keys rejected",
+        "ExecutionMode BACKTEST/SHADOW/PAPER/LIVE defaults to SHADOW; LIVE without ALLOW_LIVE_TRADING=true fails at load",
+        "Secrets are SecretStr and never appear in repr or logs; config/quantradar.example.yaml validates"
+      ],
+      "verification_command": "uv run pytest tests/core/test_config.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-07",
+      "phase": 1,
+      "title": "Domain events and exported JSON Schemas (core.events)",
+      "acceptance_criteria": [
+        "Frozen Pydantic v2 models (extra=forbid) for MarketBarEvent, TickEvent, RadarSignalEvent, StrategyIntentEvent, RiskDecisionEvent, OrderEvent, FillEvent, KillSwitchEvent, RadarAlertEvent, MissingDataEvent",
+        "Common envelope: event_id (ULID), schema_version, ts_event, ts_ingest, source, correlation_id, causation_id",
+        "Naive datetimes rejected; Decimal for prices/quantities/cash; lossless JSON round-trip",
+        "JSON Schemas exported to schemas/ and a drift check fails when models change without re-export"
+      ],
+      "verification_command": "uv run pytest tests/core/test_events.py -q && uv run python -m quantradar.core.events --check-schemas schemas/",
+      "passes": true,
+      "depends_on": [
+        "P1-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-08",
+      "phase": 1,
+      "title": "Async in-process event bus (core.bus)",
+      "acceptance_criteria": [
+        "EventBus Protocol (publish, subscribe, unsubscribe, close); InProcessBus preserves publish order per topic",
+        "Bounded queue per subscriber; a slow subscriber does not block others; per-topic backpressure policy (block or drop_oldest) with counters",
+        "Subscriber exceptions are isolated and reported; close() drains queues",
+        "A reusable contract test suite runs against InProcessBus (future Redis/ZeroMQ adapters reuse it)"
+      ],
+      "verification_command": "uv run pytest tests/core/test_bus.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-07"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-09",
+      "phase": 1,
+      "title": "Tamper-evident audit vault (core.audit)",
+      "acceptance_criteria": [
+        "Append-only SQLite table; BEFORE UPDATE/DELETE triggers abort",
+        "Each record stores prev_hash and hash = sha256(prev_hash || canonical_json(payload)); JSONL drop copy in the same order",
+        "verify() detects a modified, deleted or reordered record in either store",
+        "Concurrent appends from threads keep a gapless sequence; head hash is retrievable for external anchoring"
+      ],
+      "verification_command": "uv run pytest tests/core/test_audit_vault.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-07",
+        "P1-10"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-10",
+      "phase": 1,
+      "title": "Operational storage and data lake (core.storage)",
+      "acceptance_criteria": [
+        "SQLite helper sets WAL, busy_timeout and foreign_keys, and closes connections deterministically",
+        "Numbered migrations with a schema_version table; init is idempotent (running twice changes nothing; RP4 regression)",
+        "Parquet lake partitioned by dataset/symbol/year, queried through DuckDB; everything under QUANTRADAR_DATA_DIR"
+      ],
+      "verification_command": "uv run pytest tests/core/test_storage.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-11",
+      "phase": 1,
+      "title": "Point-in-time DataProvider and store (data_hub)",
+      "acceptance_criteria": [
+        "DataProvider Protocol: get_bars(symbols, start, end, timeframe, *, as_of_timestamp, adjustment)",
+        "Rows keep bar_end and knowledge_ts; a hypothesis property test shows no query returns a row with bar_end or knowledge_ts after as_of_timestamp",
+        "Revisions append; the as-of view returns the revision known at that time",
+        "Corporate actions stored with ex_date/announced_at; a split dated after T never changes prices returned at T"
+      ],
+      "verification_command": "uv run pytest tests/data_hub/test_pit_store.py tests/data_hub/test_corporate_actions.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-07",
+        "P1-10"
+      ],
+      "verifies": [
+        "VR-1"
+      ]
+    },
+    {
+      "id": "P1-12",
+      "phase": 1,
+      "title": "Survivorship-aware universes (data_hub.universe)",
+      "acceptance_criteria": [
+        "Universe with membership intervals (symbol, start, end, reason) and delisting flags; members(as_of) returns then-current symbols",
+        "Missing bars produce MissingDataReport entries instead of silent drops",
+        "Universes built from current constituents carry survivorship_biased=True"
+      ],
+      "verification_command": "uv run pytest tests/data_hub/test_universe.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-11"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-13",
+      "phase": 1,
+      "title": "Synthetic and fixture data providers",
+      "acceptance_criteria": [
+        "Seeded generators: GBM, regime-switching, planted-signal (known predictive feature with configurable IC), corporate actions",
+        "FixtureProvider serves Parquet fixtures from tests/fixtures",
+        "Golden hashes prove identical output for the same seed"
+      ],
+      "verification_command": "uv run pytest tests/data_hub/test_synthetic.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-11"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-14",
+      "phase": 1,
+      "title": "Free-data connectors behind DataProvider (mocked in tests)",
+      "acceptance_criteria": [
+        "Yahoo via yfinance (raw prices + actions), Stooq CSV, CCXT public OHLCV and funding rates, SEC EDGAR via edgartools (declared identity, fair-access rate limit), Kenneth French factors, RSS",
+        "Each connector is rate-limited and caches to the lake; terms-of-service notes in docstrings",
+        "Tests use recorded fixtures/respx only; connectors import lazily so core installs without [data]"
+      ],
+      "verification_command": "uv run pytest tests/data_hub/connectors -q",
+      "passes": true,
+      "depends_on": [
+        "P1-11",
+        "P1-13"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P1-15",
+      "phase": 1,
+      "title": "Import contracts and quality gates",
+      "acceptance_criteria": [
+        "import-linter layers: app > execution | quant | radar > data_hub > core",
+        "Forbidden: radar and quant importing execution.oms or execution.brokers; only execution.oms imports execution.brokers; execution.risk importing LLM SDKs or radar.synthesizer",
+        "ruff and mypy --strict clean on src/",
+        "CI workflow runs lint, types, contracts and tests on Python 3.12 and 3.13 with the network blocked"
+      ],
+      "verification_command": "uv run lint-imports && uv run ruff check . && uv run ruff format --check . && uv run mypy src",
+      "passes": true,
+      "depends_on": [
+        "P1-06",
+        "P1-07",
+        "P1-08",
+        "P1-09",
+        "P1-10",
+        "P1-11"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P1-16",
+      "phase": 1,
+      "title": "Phase 1 cold review",
+      "acceptance_criteria": [
+        "A fresh-context reviewer audits the Phase 1 diff for secret handling, point-in-time leaks in the store, bus races and audit-chain gaps",
+        "Findings fixed or ticketed in the ledger; .agent/reviews/phase1.md ends with 'VERDICT: APPROVE'"
+      ],
+      "verification_command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase1.md",
+      "passes": true,
+      "depends_on": [
+        "P1-01",
+        "P1-02",
+        "P1-03",
+        "P1-04",
+        "P1-05",
+        "P1-06",
+        "P1-07",
+        "P1-08",
+        "P1-09",
+        "P1-10",
+        "P1-11",
+        "P1-12",
+        "P1-13",
+        "P1-14",
+        "P1-15"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-01",
+      "phase": 2,
+      "title": "Radar store schema and legacy migration",
+      "acceptance_criteria": [
+        "Migrations create raw_items (content_hash UNIQUE), signals (signal_id, as_of, provenance, synthesizer, injection_flags), alerts + alert_deliveries, watchlist, evaluations, collector_runs, alert_cursors",
+        "`quantradar radar migrate --from <legacy radar.db>` imports signals, alerts, mention_counts and trigger_fired from a fixture DB built with the legacy DDL; re-running is a no-op"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_store_migrations.py tests/radar/test_migrate_legacy.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-02",
+      "phase": 2,
+      "title": "BaseCollector plugin registry",
+      "acceptance_criteria": [
+        "BaseCollector ABC: id, version, token-bucket rate_limit, ttl, async fetch() -> list[RawItem]",
+        "Discovery via the 'quantradar.collectors' entry point plus an in-repo registry; per-collector enable flag",
+        "Content-hash dedupe; every run writes a collector_runs row (status, latency, items, error); no swallowed exceptions (R3)"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_collector_registry.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-03",
+      "phase": 2,
+      "title": "Port the 11 legacy collectors",
+      "acceptance_criteria": [
+        "Kraken ticker/OHLC, CongressInvests, Google News RSS, Arctic Shift posts/comments, Alpaca bars/snapshot, alternative.me Fear & Greed, CoinGecko global, Polymarket ported as plugins",
+        "Parsing parity with the legacy functions on identical recorded payloads",
+        "Unofficial or terms-restricted sources are opt-in with notes (D5); all tests offline (respx)"
+      ],
+      "verification_command": "uv run pytest tests/radar/collectors -q",
+      "passes": true,
+      "depends_on": [
+        "P2-02"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-04",
+      "phase": 2,
+      "title": "New collectors: SEC EDGAR insider/13F and generic RSS",
+      "acceptance_criteria": [
+        "Form 4 insider transactions and 13F holdings via the data_hub EDGAR connector",
+        "Generic RSS collector (feedparser) with per-feed config",
+        "StockTwits and Google Trends shipped as disabled optional plugins; fixtures only"
+      ],
+      "verification_command": "uv run pytest tests/radar/collectors/test_edgar_rss.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-02",
+        "P1-14"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-05",
+      "phase": 2,
+      "title": "Prompt-injection sanitizer",
+      "acceptance_criteria": [
+        "Strips U+E0000-U+E007F, bidi controls, zero-width/Cf and private-use characters; NFKC; per-field length caps",
+        "Detects and neutralizes instruction-like payloads and records injection_flags",
+        "Hypothesis fuzz: output never contains a forbidden code point and sanitize is idempotent",
+        "The probe RP2 payload yields 0 TAG characters and an injection flag"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_sanitize.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": [
+        "VR-4"
+      ]
+    },
+    {
+      "id": "P2-06",
+      "phase": 2,
+      "title": "Ticker matcher rewrite",
+      "acceptance_criteria": [
+        "Cashtags, punctuation-tolerant word boundaries, aliases, ambiguity rules requiring a cashtag or context",
+        "The five RP3 cases resolve correctly",
+        "Labelled corpus of at least 50 headlines reaches precision and recall >= 0.95"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_tickers.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-07",
+      "phase": 2,
+      "title": "SignalSynthesizer protocol and deterministic RuleSynthesizer",
+      "acceptance_criteria": [
+        "Protocol returns a validated RadarSignal",
+        "RuleSynthesizer uses price/vol z-scores, VADER + in-repo finance lexicon, mention velocity and insider/congress flags with per-feature attribution",
+        "Byte-identical output for identical input; works with zero LLM configuration",
+        "Loughran-McDonald supported only as an optional user-supplied file"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_rule_synthesizer.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-05",
+        "P2-06"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-08",
+      "phase": 2,
+      "title": "LLM providers with strict structured output",
+      "acceptance_criteria": [
+        "Adapters: openai_compat (OpenAI, DeepSeek/Luminal, Ollama, vLLM, LM Studio, Gemini OpenAI-compatible), anthropic, gemini",
+        "JSON-schema structured output where supported; Pydantic validation always (booleans rejected for conviction, R7)",
+        "Token-budget/retry policy including the empty/length-truncated case; fallback to RuleSynthesizer on failure",
+        "Prompt and response hashes written to the audit vault; respx-mocked tests only"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_llm_providers.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-07",
+        "P1-09"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-09",
+      "phase": 2,
+      "title": "Radar engine, trigger watcher and digest",
+      "acceptance_criteria": [
+        "Async sweep preserving the fingerprint skip",
+        "Trigger watcher evaluates every open directional signal within its horizon and handles supersession (RP1 regression)",
+        "Digest uses an explicit timezone (R5); LLM-suggested sizing removed from alerts",
+        "`quantradar radar sweep --offline --fixtures` runs a full sweep with no network"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_engine.py tests/radar/test_triggers.py tests/radar/test_digest.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-03",
+        "P2-07"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-10",
+      "phase": 2,
+      "title": "Transactional outbox and loss-free JSONL compat sink",
+      "acceptance_criteria": [
+        "alerts and alert_deliveries written in the signal's transaction; dispatcher with retries/backoff and per-sink status",
+        "At-least-once delivery with idempotent alert_id",
+        "JsonlCompatSink writes legacy keys plus alert_id/schema under flock; `quantradar radar drain-queue` takes the same lock",
+        "Concurrent writer/drainer stress test loses 0 of 3,000 alerts (RP5 regression)"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_outbox.py tests/radar/sinks/test_jsonl_compat.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-09",
+        "P1-08"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-11",
+      "phase": 2,
+      "title": "Webhook and chat sinks",
+      "acceptance_criteria": [
+        "WebhookSink posts JSON with an HMAC-SHA256 signature header and retries with backoff",
+        "Telegram, Discord and Slack sinks render from templates and respect rate limits",
+        "Secrets come from the environment only; respx-mocked tests"
+      ],
+      "verification_command": "uv run pytest tests/radar/sinks -q",
+      "passes": true,
+      "depends_on": [
+        "P2-10"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P2-12",
+      "phase": 2,
+      "title": "radar_mcp tools",
+      "acceptance_criteria": [
+        "Tools: radar_query_signals, radar_get_asset_dossier, radar_manage_watchlist (writes gated), radar_get_market_regime, radar_get_alerts (per-consumer cursor, peek)",
+        "response_format CONCISE and DETAILED; cursor pagination; 25k-token truncation with truncated/next_cursor",
+        "Precomputed technicals and ratios with as_of/source; third-party text under external_text with a notice; actionable errors",
+        "No order-placing tools; tested through the MCP SDK in-memory client"
+      ],
+      "verification_command": "uv run pytest tests/mcp/test_tools.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-09",
+        "P2-10"
+      ],
+      "verifies": [
+        "VR-4"
+      ]
+    },
+    {
+      "id": "P2-13",
+      "phase": 2,
+      "title": "MCP transports: stdio and Streamable HTTP with auth",
+      "acceptance_criteria": [
+        "`quantradar mcp serve --transport stdio|http`; HTTP mounted at /mcp, loopback by default",
+        "Bearer TokenVerifier: static token plus JWT/JWKS verifier tested against a mock JWKS; 401 without a token",
+        "Raw JSON-RPC test spawns the stdio server as a subprocess and validates initialize, tools/list and tools/call (CONCISE and DETAILED) responses against schemas"
+      ],
+      "verification_command": "uv run pytest tests/mcp/test_transports.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-12"
+      ],
+      "verifies": [
+        "VR-4"
+      ]
+    },
+    {
+      "id": "P2-14",
+      "phase": 2,
+      "title": "Zero-Hermes, agent-agnostic proof",
+      "acceptance_criteria": [
+        "With HOME set to an empty temp dir and no Hermes environment, a fixture sweep runs, alerts reach a webhook sink and MCP returns them",
+        "A test asserts src/ contains no 'hermes' reference outside integrations/"
+      ],
+      "verification_command": "uv run pytest tests/radar/test_agent_agnostic.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-11",
+        "P2-13"
+      ],
+      "verifies": [
+        "VR-4"
+      ]
+    },
+    {
+      "id": "P2-15",
+      "phase": 2,
+      "title": "integrations/hermes bundle",
+      "acceptance_criteria": [
+        "skills/quantradar-radar/SKILL.md passes agentskills.io rules (name 1-64 lowercase/digits/hyphens, no leading, trailing or doubled hyphen, matches directory; description 1-1024 chars; compatibility <= 500 chars) via an offline validator",
+        "config.snippet.yaml parses and uses only documented mcp_servers keys (command, args, env, url, headers, timeout, tools.include)",
+        "MIGRATION.md documents the alerts_queue.txt -> MCP steps"
+      ],
+      "verification_command": "uv run pytest tests/integrations/test_hermes_bundle.py -q",
+      "passes": true,
+      "depends_on": [
+        "P2-13"
+      ],
+      "verifies": [
+        "VR-4"
+      ]
+    },
+    {
+      "id": "P2-16",
+      "phase": 2,
+      "title": "Phase 2 cold review",
+      "acceptance_criteria": [
+        "A fresh-context reviewer audits the Phase 2 diff for injection paths into agents, outbox races, MCP auth and write-tool gating",
+        ".agent/reviews/phase2.md ends with 'VERDICT: APPROVE'"
+      ],
+      "verification_command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase2.md",
+      "passes": true,
+      "depends_on": [
+        "P2-01",
+        "P2-02",
+        "P2-03",
+        "P2-04",
+        "P2-05",
+        "P2-06",
+        "P2-07",
+        "P2-08",
+        "P2-09",
+        "P2-10",
+        "P2-11",
+        "P2-12",
+        "P2-13",
+        "P2-14",
+        "P2-15"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-01",
+      "phase": 3,
+      "title": "Event-driven Strategy base and point-in-time BarContext",
+      "acceptance_criteria": [
+        "Strategy Protocol (id, version, params model, warmup_bars, on_bar, optional on_radar) emitting StrategyIntent",
+        "BarContext exposes history/features/position/regime sliced at t; any access beyond t raises",
+        "Vectorized target_positions() path with a parity harness against the event path"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_strategy_base.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16",
+        "P1-11"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-02",
+      "phase": 3,
+      "title": "Port the legacy strategies with corrected semantics",
+      "acceptance_criteria": [
+        "Momentum, MeanReversion, TrendFollowing and Ensemble reproduce legacy entry bars on fixtures with identical params",
+        "Exits are honored: +1 for 5 bars then 0 is flat by bar 6 (ST1 regression)",
+        "Ensemble vote mode explicit (majority, unanimous, any) (ST2); a test fails if any param leaves output unchanged (ST3)",
+        "radar_overlay strategy consumes RadarSignal only when as_of <= t"
+      ],
+      "verification_command": "uv run pytest tests/quant/strategies -q",
+      "passes": true,
+      "depends_on": [
+        "P3-01",
+        "P3-03"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-03",
+      "phase": 3,
+      "title": "Indicator library port and fixes",
+      "acceptance_criteria": [
+        "Causal implementations kept (property test: perturbing bars after t leaves values at t bit-identical)",
+        "RSI returns 100 when the average loss is 0; ADX uses single Wilder smoothing and matches reference values"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_indicators.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": [
+        "VR-1"
+      ]
+    },
+    {
+      "id": "P3-04",
+      "phase": 3,
+      "title": "Backtest engine v2",
+      "acceptance_criteria": [
+        "numpy event loop; default fills at the next bar's open; intrabar stop/limit simulation with gap rules",
+        "Multi-asset portfolio accounting and calendar-aware annualization",
+        "Invariant on every run: sum of trade P&L == change in equity == change in cash, all costs included (QP1 regression)",
+        "Benchmark: >= 100k bars/s for one strategy on one core"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_backtest_engine.py tests/quant/test_accounting_invariants.py -q && uv run pytest tests/quant/test_throughput.py -q -m slow",
+      "passes": true,
+      "depends_on": [
+        "P3-01",
+        "P3-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-05",
+      "phase": 3,
+      "title": "Realistic cost model",
+      "acceptance_criteria": [
+        "Commission (bps, per-share, minimum), half-spread, slippage plus square-root impact, short borrow, crypto funding",
+        "Non-zero defaults; an all-zero model is rejected unless a research override is set, which the certification records",
+        "The same CostModel object is used by SimulatedPaperBroker"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_costs.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-06",
+      "phase": 3,
+      "title": "Look-ahead bias audit",
+      "acceptance_criteria": [
+        "For random cut points t, perturbing, shuffling or NaN-injecting bars after t leaves signals, features and scaler state bit-identical at and before t for every registered strategy and feature pipeline",
+        "A deliberately leaky fixture strategy is caught",
+        "`quantradar backtest audit --lookahead` runs the audit from the CLI"
+      ],
+      "verification_command": "uv run pytest tests/quant/audit/test_lookahead.py -q",
+      "passes": true,
+      "depends_on": [
+        "P3-02",
+        "P3-04"
+      ],
+      "verifies": [
+        "VR-1"
+      ]
+    },
+    {
+      "id": "P3-07",
+      "phase": 3,
+      "title": "ML without leakage",
+      "acceptance_criteria": [
+        "Scalers fit inside each training fold only; LSTM (PyTorch, [ml]) predicts t+1 from data up to t",
+        "Purged walk-forward training; sklearn baseline in core",
+        "QP7 regressions (scaler unchanged by future bars; forecast alignment) run without torch; torch tests skip if [ml] is absent"
+      ],
+      "verification_command": "uv run pytest tests/quant/ml -q",
+      "passes": true,
+      "depends_on": [
+        "P3-06",
+        "P3-09"
+      ],
+      "verifies": [
+        "VR-1"
+      ]
+    },
+    {
+      "id": "P3-08",
+      "phase": 3,
+      "title": "Regime detection and explanations",
+      "acceptance_criteria": [
+        "Causal volatility-percentile and trend regimes, covered by the look-ahead audit",
+        "Every StrategyIntent carries feature attribution and a one-line human-readable hypothesis"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_regime_explain.py -q",
+      "passes": true,
+      "depends_on": [
+        "P3-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-09",
+      "phase": 3,
+      "title": "Validation splitters: walk-forward, purged K-fold, CPCV",
+      "acceptance_criteria": [
+        "Anchored and rolling walk-forward; purged K-fold; CPCV with purge equal to the label horizon and embargo",
+        "Tests on index sets: no train/test label-window overlap, embargo respected, path counts match the combinatorics"
+      ],
+      "verification_command": "uv run pytest tests/quant/audit/test_cv.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-10",
+      "phase": 3,
+      "title": "Overfitting statistics",
+      "acceptance_criteria": [
+        "PSR, DSR (trial count from the trial registry), PBO via CSCV and minimum track record length",
+        "Known-value and closed-form tests; edge cases (no losses, zero variance) give finite values or an explicit None (C4)"
+      ],
+      "verification_command": "uv run pytest tests/quant/audit/test_stats.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": [
+        "VR-2"
+      ]
+    },
+    {
+      "id": "P3-11",
+      "phase": 3,
+      "title": "Strategy certification report",
+      "acceptance_criteria": [
+        "PASS/WARN/FAIL per config/certification.yaml, with thresholds, trial count and data-quality flags in the report",
+        "Regime-segmented breakdown (bull, bear, high-vol, low-vol); tearsheet JSON and HTML",
+        "Survivorship-biased universes cap the verdict at WARN",
+        "Over the fixed 20-seed panel, random-walk data FAILs on >= 19 seeds and the planted signal PASSes on >= 19 seeds under default costs"
+      ],
+      "verification_command": "uv run pytest tests/quant/audit/test_certification.py -q",
+      "passes": true,
+      "depends_on": [
+        "P3-04",
+        "P3-06",
+        "P3-09",
+        "P3-10"
+      ],
+      "verifies": [
+        "VR-2"
+      ]
+    },
+    {
+      "id": "P3-12",
+      "phase": 3,
+      "title": "Portfolio allocators",
+      "acceptance_criteria": [
+        "Equal weight, inverse volatility, HRP, Ledoit-Wolf min-variance/risk-parity, CVaR and risk-budget caps",
+        "Property tests: finite weights summing to target, caps respected, long-only when configured",
+        "HRP reproduces a worked example of the paper's procedure"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_allocators.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-13",
+      "phase": 3,
+      "title": "Parallel research runner",
+      "acceptance_criteria": [
+        "Process pool with deterministic per-task seeds; identical results with 1 and N workers",
+        "The trial registry records every evaluated parameter set"
+      ],
+      "verification_command": "uv run pytest tests/quant/test_runner.py -q",
+      "passes": true,
+      "depends_on": [
+        "P3-09",
+        "P3-11"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P3-14",
+      "phase": 3,
+      "title": "Phase 3 cold review",
+      "acceptance_criteria": [
+        "A fresh-context reviewer audits the Phase 3 diff for look-ahead leaks, trial under-counting and cost bypasses",
+        ".agent/reviews/phase3.md ends with 'VERDICT: APPROVE'"
+      ],
+      "verification_command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase3.md",
+      "passes": true,
+      "depends_on": [
+        "P3-01",
+        "P3-02",
+        "P3-03",
+        "P3-04",
+        "P3-05",
+        "P3-06",
+        "P3-07",
+        "P3-08",
+        "P3-09",
+        "P3-10",
+        "P3-11",
+        "P3-12",
+        "P3-13"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-01",
+      "phase": 4,
+      "title": "ExecutionMode gate",
+      "acceptance_criteria": [
+        "Default SHADOW; LIVE requires execution.mode LIVE, ALLOW_LIVE_TRADING=true, --confirm-live with typed confirmation, *_LIVE_* credentials and a clear kill switch, plus PASS certification or a logged override",
+        "Each missing condition has its own failing-path test"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_mode_gate.py -q",
+      "passes": true,
+      "depends_on": [
+        "P1-06",
+        "P3-14"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-02",
+      "phase": 4,
+      "title": "Deterministic RiskEngine",
+      "acceptance_criteria": [
+        "evaluate(intent, portfolio_snapshot, market_snapshot, mode, clock) -> RiskDecision with per-rule results",
+        "Implements every rule in SPEC §4.4 (notional, weight, exposure, sector, open positions, daily loss, drawdown breaker, rate limits and lockout, duplicates, price collar, participation, lists, sessions, agent-origin confirmation)",
+        "Pure: no I/O, no LLM; property test shows identical inputs give identical decisions"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_risk_rules.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-01"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-03",
+      "phase": 4,
+      "title": "HITL Context Bundles and confirm_required mode",
+      "acceptance_criteria": [
+        "Bundle fields: proposed_order, tripped_rules, current_exposure, radar_sentiment_summary, worst_case_loss_estimate, regime, expires_at",
+        "Approval re-evaluates on a fresh snapshot and satisfies soft rules only; expired approvals are rejected",
+        "`quantradar approvals list|approve|reject`"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_hitl.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-02"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-04",
+      "phase": 4,
+      "title": "OMS and the ApprovedOrder capability",
+      "acceptance_criteria": [
+        "Only execution.risk can mint ApprovedOrder; forged or modified orders fail the HMAC check",
+        "Idempotent client_order_id; order state machine rejects illegal transitions",
+        "Every transition is written to the audit vault"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_oms.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-02",
+        "P1-09"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-05",
+      "phase": 4,
+      "title": "SimulatedPaperBroker",
+      "acceptance_criteria": [
+        "Shares CostModel and fill model with the backtester",
+        "Replaying a backtest through SHADOW mode produces identical fills (parity test)"
+      ],
+      "verification_command": "uv run pytest tests/execution/brokers/test_simulated.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04",
+        "P3-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-06",
+      "phase": 4,
+      "title": "AlpacaBroker",
+      "acceptance_criteria": [
+        "alpaca-py adapter, paper by default; the live endpoint is reachable only through the gate with *_LIVE_* keys",
+        "Reconciles positions and open orders against the broker; mocked tests only"
+      ],
+      "verification_command": "uv run pytest tests/execution/brokers/test_alpaca.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-07",
+      "phase": 4,
+      "title": "CCXTBroker",
+      "acceptance_criteria": [
+        "Sandbox/testnet toggle; refuses live without the gate",
+        "Precision and lot sizes taken from market metadata; mocked tests only"
+      ],
+      "verification_command": "uv run pytest tests/execution/brokers/test_ccxt.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-08",
+      "phase": 4,
+      "title": "IBKRBroker stub and setup docs",
+      "acceptance_criteria": [
+        "Protocol-complete stub raising NotConfigured until configured",
+        "Setup guide including the ib_async license-metadata caveat; [ibkr] excluded from [all]"
+      ],
+      "verification_command": "uv run pytest tests/execution/brokers/test_ibkr_stub.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-09",
+      "phase": 4,
+      "title": "Kill switch end to end",
+      "acceptance_criteria": [
+        "Engage via CLI, API or breaker: halt flag (DB row + sentinel file), cancel every open simulated order, optional flatten",
+        "All routing stays blocked across a restart until `quantradar kill-switch clear` from a TTY with operator and reason",
+        "Clear is not exposed over MCP or the remote API"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_kill_switch.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04",
+        "P4-05"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-10",
+      "phase": 4,
+      "title": "Firewall tests",
+      "acceptance_criteria": [
+        "Oversized orders, a rapid-fire agent loop (rate limit and lockout) and a drawdown breach are rejected deterministically with HITL bundles",
+        "A test proves the MCP server process cannot obtain an OMS or broker handle",
+        "Import contracts pass"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_firewall.py -q && uv run lint-imports",
+      "passes": true,
+      "depends_on": [
+        "P4-03",
+        "P4-09",
+        "P1-15",
+        "P2-13"
+      ],
+      "verifies": [
+        "VR-3"
+      ]
+    },
+    {
+      "id": "P4-11",
+      "phase": 4,
+      "title": "Drop-copy audit coverage",
+      "acceptance_criteria": [
+        "Every radar signal (with LLM rationale hash), risk evaluation, approval, order transition and kill-switch action is in the hash chain",
+        "`quantradar audit verify` passes on a demo run and fails after tampering"
+      ],
+      "verification_command": "uv run pytest tests/execution/test_audit_coverage.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-04",
+        "P4-09"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P4-12",
+      "phase": 4,
+      "title": "Phase 4 cold review",
+      "acceptance_criteria": [
+        "A fresh-context reviewer audits the Phase 4 diff for risk bypasses, races in the OMS and kill switch, and credential handling",
+        ".agent/reviews/phase4.md ends with 'VERDICT: APPROVE'"
+      ],
+      "verification_command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase4.md",
+      "passes": true,
+      "depends_on": [
+        "P4-01",
+        "P4-02",
+        "P4-03",
+        "P4-04",
+        "P4-05",
+        "P4-06",
+        "P4-07",
+        "P4-08",
+        "P4-09",
+        "P4-10",
+        "P4-11"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-01",
+      "phase": 5,
+      "title": "Unified quantradar CLI",
+      "acceptance_criteria": [
+        "Commands: radar start|sweep|migrate|drain-queue, mcp serve, backtest run|audit, trade shadow|paper|live, kill-switch engage|clear|status, approvals, audit verify, demo, app serve",
+        "Every command has --help; live and clear paths enforce their guards"
+      ],
+      "verification_command": "uv run pytest tests/app/test_cli.py -q",
+      "passes": true,
+      "depends_on": [
+        "P4-12",
+        "P2-16"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-02",
+      "phase": 5,
+      "title": "FastAPI backend",
+      "acceptance_criteria": [
+        "Loopback bind by default; bearer token required for non-loopback binds; no debug mode; CORS off by default",
+        "Routes for portfolio/P&L, radar signals (paginated), certifications, risk status, journal and kill-switch engage (not clear)",
+        "WebSocket radar stream; OpenAPI snapshot test"
+      ],
+      "verification_command": "uv run pytest tests/app/test_api.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-01"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-03",
+      "phase": 5,
+      "title": "Unified dashboard",
+      "acceptance_criteria": [
+        "Views: Portfolio & P&L, Radar intelligence stream, Certification tearsheets, Risk guardrail status, Trade journal",
+        "Reuses the QTB visual identity; vendored assets, no CDN; strict CSP",
+        "A static test fails if any JS assigns untrusted data to innerHTML (W3)"
+      ],
+      "verification_command": "uv run pytest tests/app/test_dashboard_static.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-02"
+      ],
+      "verifies": [],
+      "note": "2026-12-24: the user asked for a new design, name and logo, which supersedes 'Reuses the QTB visual identity' (docs/design.md)."
+    },
+    {
+      "id": "P5-04",
+      "phase": 5,
+      "title": "Episodic trade memory journal",
+      "acceptance_criteria": [
+        "Each entry links the trade outcome to regime at entry/exit, radar context (signal ids, direction, conviction, as_of), hypothesis and exit reason",
+        "Query 'similar past episodes' by regime and radar state"
+      ],
+      "verification_command": "uv run pytest tests/app/test_journal.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-02",
+        "P3-08"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-05",
+      "phase": 5,
+      "title": "Offline end-to-end demo",
+      "acceptance_criteria": [
+        "One documented command, `quantradar demo --offline --out <dir>`, runs fixture data -> radar signal -> strategy -> risk engine -> paper broker -> audit log -> dashboard snapshot",
+        "The test asserts every stage produced records and the audit chain verifies"
+      ],
+      "verification_command": "uv run quantradar demo --offline --out /tmp/qr-demo && uv run pytest tests/e2e/test_demo_pipeline.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-01",
+        "P5-03"
+      ],
+      "verifies": [
+        "VR-5"
+      ]
+    },
+    {
+      "id": "P5-06",
+      "phase": 5,
+      "title": "Docker self-hosting",
+      "acceptance_criteria": [
+        "Multi-stage Dockerfile (python:3.12-slim, non-root, uv); docker-compose.yml with app and worker services, a persistent /data volume, healthchecks, loopback port binding and an optional ollama profile",
+        "Static tests on the files; image build runs in CI"
+      ],
+      "verification_command": "docker compose -f docker/docker-compose.yml config -q && uv run pytest tests/test_docker_files.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-05"
+      ],
+      "verifies": [],
+      "note": "Run with QR_API_TOKEN set to any value: the compose file refuses to start without a token, and says so (tests/test_docker_files.py checks both)."
+    },
+    {
+      "id": "P5-07",
+      "phase": 5,
+      "title": "README quickstart and contributor guide",
+      "acceptance_criteria": [
+        "README quickstart reaches the zero-key demo in at most 5 commands",
+        "CONTRIBUTING covers plugin guides (collector, strategy, allocator, broker, sink); THIRD_PARTY_NOTICES; risk and data-terms notes",
+        "A doc test runs the README commands in offline mode"
+      ],
+      "verification_command": "uv run pytest tests/test_docs.py -q",
+      "passes": true,
+      "depends_on": [
+        "P5-05"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-08",
+      "phase": 5,
+      "title": "Full quality gate",
+      "acceptance_criteria": [
+        "Lint, format, mypy --strict, import contracts and the full test suite pass",
+        "Coverage >= 85% for quantradar.core and quantradar.execution"
+      ],
+      "verification_command": "uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run lint-imports && uv run pytest -q --cov=quantradar.core --cov=quantradar.execution --cov-fail-under=85",
+      "passes": true,
+      "depends_on": [
+        "P5-01",
+        "P5-02",
+        "P5-03",
+        "P5-04",
+        "P5-05",
+        "P5-06",
+        "P5-07"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-09",
+      "phase": 5,
+      "title": "Retire the legacy snapshots",
+      "acceptance_criteria": [
+        "Every legacy module in SPEC §4.12 is ported or explicitly dropped",
+        "legacy/ removed; a test asserts no source imports or path references point at it"
+      ],
+      "verification_command": "test ! -d legacy && uv run pytest tests/test_repo_hygiene.py -q -k legacy",
+      "passes": true,
+      "depends_on": [
+        "P5-08"
+      ],
+      "verifies": []
+    },
+    {
+      "id": "P5-10",
+      "phase": 5,
+      "title": "Final adversarial cold review",
+      "acceptance_criteria": [
+        "A fresh-context review of the entire diff for look-ahead leaks, race conditions, risk bypasses and injection paths; findings resolved",
+        ".agent/reviews/phase5-final.md ends with 'VERDICT: APPROVE' and every ledger task passes"
+      ],
+      "verification_command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase5-final.md && python3 -I .agent/validate_ledger.py --require-all-pass",
+      "passes": true,
+      "depends_on": [
+        "P5-09"
+      ],
+      "verifies": [
+        "VR-1",
+        "VR-2",
+        "VR-3",
+        "VR-4",
+        "VR-5"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "task": "P0-01",
+      "ran_at": "2026-11-30T02:02:56Z",
+      "command": "test -f SPEC.md && for h in '## 1. Inventory' '## 2. Hermes coupling' '## 3. Quant-Trading-Bot audit' '## 4. Target architecture' '## 5. Delivery plan' '## 6. Decisions'; do grep -qF \"$h\" SPEC.md || exit 1; done",
+      "exit_code": 0
+    },
+    {
+      "task": "P0-03",
+      "ran_at": "2026-11-30T02:03:04Z",
+      "command": "bash .agent/phase0/reproduce.sh",
+      "exit_code": 0
+    },
+    {
+      "task": "P0-02",
+      "ran_at": "2026-11-30T02:03:04Z",
+      "command": "python3 -I .agent/validate_ledger.py",
+      "exit_code": 0
+    },
+    {
+      "task": "P0-02",
+      "ran_at": "2026-11-30T02:03:12Z",
+      "command": "python3 -I .agent/validate_ledger.py",
+      "exit_code": 0,
+      "note": "re-run on the final ledger after flipping the Phase 0 flags"
+    },
+    {
+      "task": "P1-01",
+      "ran_at": "2026-11-30T02:24:57Z",
+      "command": "uv lock --check && uv run pytest tests/test_packaging.py -q && sha256sum --quiet -c .agent/phase0/legacy_manifest.sha256",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-02",
+      "ran_at": "2026-11-30T02:24:59Z",
+      "command": "test \"$(wc -l < CLAUDE.md)\" -lt 150 && uv run pytest tests/test_repo_hygiene.py -q -k claude_md",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-03",
+      "ran_at": "2026-11-30T02:25:00Z",
+      "command": "uv run pytest tests/test_claude_hooks.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-04",
+      "ran_at": "2026-11-30T02:25:01Z",
+      "command": "uv run python scripts/scan_secrets.py --all && uv run pytest tests/test_repo_hygiene.py -q -k 'gitignore or env_example'",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-05",
+      "ran_at": "2026-11-30T02:25:04Z",
+      "command": "uv run pytest tests/test_offline_guard.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-06",
+      "ran_at": "2026-11-30T02:25:04Z",
+      "command": "uv run pytest tests/core/test_config.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-07",
+      "ran_at": "2026-11-30T02:25:05Z",
+      "command": "uv run pytest tests/core/test_events.py -q && uv run python -m quantradar.core.events --check-schemas schemas/",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-08",
+      "ran_at": "2026-11-30T02:25:06Z",
+      "command": "uv run pytest tests/core/test_bus.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-09",
+      "ran_at": "2026-11-30T02:25:07Z",
+      "command": "uv run pytest tests/core/test_audit_vault.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P1-10"
+    },
+    {
+      "task": "P1-10",
+      "ran_at": "2026-11-30T02:25:08Z",
+      "command": "uv run pytest tests/core/test_storage.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-11",
+      "ran_at": "2026-11-30T02:25:10Z",
+      "command": "uv run pytest tests/data_hub/test_pit_store.py tests/data_hub/test_corporate_actions.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-12",
+      "ran_at": "2026-11-30T02:25:14Z",
+      "command": "uv run pytest tests/data_hub/test_universe.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-13",
+      "ran_at": "2026-11-30T02:25:15Z",
+      "command": "uv run pytest tests/data_hub/test_synthetic.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-14",
+      "ran_at": "2026-11-30T02:25:16Z",
+      "command": "uv run pytest tests/data_hub/connectors -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-15",
+      "ran_at": "2026-11-30T02:25:18Z",
+      "command": "uv run lint-imports && uv run ruff check . && uv run ruff format --check . && uv run mypy src",
+      "exit_code": 1
+    },
+    {
+      "task": "P1-09",
+      "ran_at": "2026-11-30T02:25:22Z",
+      "command": "uv run pytest tests/core/test_audit_vault.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-15",
+      "ran_at": "2026-11-30T02:25:23Z",
+      "command": "uv run lint-imports && uv run ruff check . && uv run ruff format --check . && uv run mypy src",
+      "exit_code": 1
+    },
+    {
+      "task": "P1-15",
+      "ran_at": "2026-11-30T02:25:31Z",
+      "command": "uv run lint-imports && uv run ruff check . && uv run ruff format --check . && uv run mypy src",
+      "exit_code": 0
+    },
+    {
+      "task": "P1-16",
+      "ran_at": "2026-12-25T09:59:33Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase1.md",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-01",
+      "ran_at": "2026-12-25T09:59:33Z",
+      "command": "uv run pytest tests/radar/test_store_migrations.py tests/radar/test_migrate_legacy.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-02",
+      "ran_at": "2026-12-25T09:59:36Z",
+      "command": "uv run pytest tests/radar/test_collector_registry.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-03",
+      "ran_at": "2026-12-25T09:59:37Z",
+      "command": "uv run pytest tests/radar/collectors -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-04",
+      "ran_at": "2026-12-25T09:59:39Z",
+      "command": "uv run pytest tests/radar/collectors/test_edgar_rss.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-05",
+      "ran_at": "2026-12-25T09:59:40Z",
+      "command": "uv run pytest tests/radar/test_sanitize.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-06",
+      "ran_at": "2026-12-25T09:59:41Z",
+      "command": "uv run pytest tests/radar/test_tickers.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-07",
+      "ran_at": "2026-12-25T09:59:42Z",
+      "command": "uv run pytest tests/radar/test_rule_synthesizer.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-08",
+      "ran_at": "2026-12-25T09:59:44Z",
+      "command": "uv run pytest tests/radar/test_llm_providers.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-09",
+      "ran_at": "2026-12-25T09:59:45Z",
+      "command": "uv run pytest tests/radar/test_engine.py tests/radar/test_triggers.py tests/radar/test_digest.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-10",
+      "ran_at": "2026-12-25T09:59:49Z",
+      "command": "uv run pytest tests/radar/test_outbox.py tests/radar/sinks/test_jsonl_compat.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-11",
+      "ran_at": "2026-12-25T09:59:51Z",
+      "command": "uv run pytest tests/radar/sinks -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-12",
+      "ran_at": "2026-12-25T09:59:54Z",
+      "command": "uv run pytest tests/mcp/test_tools.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-13",
+      "ran_at": "2026-12-25T09:59:59Z",
+      "command": "uv run pytest tests/mcp/test_transports.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-14",
+      "ran_at": "2026-12-25T10:00:04Z",
+      "command": "uv run pytest tests/radar/test_agent_agnostic.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-15",
+      "ran_at": "2026-12-25T10:00:06Z",
+      "command": "uv run pytest tests/integrations/test_hermes_bundle.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P2-16",
+      "ran_at": "2026-12-25T10:00:07Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase2.md",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-01",
+      "ran_at": "2026-12-25T10:00:07Z",
+      "command": "uv run pytest tests/quant/test_strategy_base.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-02",
+      "ran_at": "2026-12-25T10:00:10Z",
+      "command": "uv run pytest tests/quant/strategies -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-03"
+    },
+    {
+      "task": "P3-03",
+      "ran_at": "2026-12-25T10:00:12Z",
+      "command": "uv run pytest tests/quant/test_indicators.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-04",
+      "ran_at": "2026-12-25T10:00:14Z",
+      "command": "uv run pytest tests/quant/test_backtest_engine.py tests/quant/test_accounting_invariants.py -q && uv run pytest tests/quant/test_throughput.py -q -m slow",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-05"
+    },
+    {
+      "task": "P3-05",
+      "ran_at": "2026-12-25T10:00:19Z",
+      "command": "uv run pytest tests/quant/test_costs.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-06",
+      "ran_at": "2026-12-25T10:00:20Z",
+      "command": "uv run pytest tests/quant/audit/test_lookahead.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-02, P3-04"
+    },
+    {
+      "task": "P3-07",
+      "ran_at": "2026-12-25T10:02:07Z",
+      "command": "uv run pytest tests/quant/ml -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-06, P3-09"
+    },
+    {
+      "task": "P3-08",
+      "ran_at": "2026-12-25T10:02:17Z",
+      "command": "uv run pytest tests/quant/test_regime_explain.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-09",
+      "ran_at": "2026-12-25T10:02:20Z",
+      "command": "uv run pytest tests/quant/audit/test_cv.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-10",
+      "ran_at": "2026-12-25T10:02:21Z",
+      "command": "uv run pytest tests/quant/audit/test_stats.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-11",
+      "ran_at": "2026-12-25T10:02:25Z",
+      "command": "uv run pytest tests/quant/audit/test_certification.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-04, P3-06"
+    },
+    {
+      "task": "P3-12",
+      "ran_at": "2026-12-25T10:04:29Z",
+      "command": "uv run pytest tests/quant/test_allocators.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-13",
+      "ran_at": "2026-12-25T10:04:32Z",
+      "command": "uv run pytest tests/quant/test_runner.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-11"
+    },
+    {
+      "task": "P3-14",
+      "ran_at": "2026-12-25T10:04:36Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase3.md",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-02, P3-04, P3-06, P3-07, P3-11, P3-13"
+    },
+    {
+      "task": "P4-01",
+      "ran_at": "2026-12-25T10:04:36Z",
+      "command": "uv run pytest tests/execution/test_mode_gate.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P3-14"
+    },
+    {
+      "task": "P4-02",
+      "ran_at": "2026-12-25T10:04:45Z",
+      "command": "uv run pytest tests/execution/test_risk_rules.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-01"
+    },
+    {
+      "task": "P4-03",
+      "ran_at": "2026-12-25T10:04:48Z",
+      "command": "uv run pytest tests/execution/test_hitl.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-02"
+    },
+    {
+      "task": "P4-04",
+      "ran_at": "2026-12-25T10:04:50Z",
+      "command": "uv run pytest tests/execution/test_oms.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-02"
+    },
+    {
+      "task": "P4-05",
+      "ran_at": "2026-12-25T10:04:53Z",
+      "command": "uv run pytest tests/execution/brokers/test_simulated.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04"
+    },
+    {
+      "task": "P4-06",
+      "ran_at": "2026-12-25T10:05:00Z",
+      "command": "uv run pytest tests/execution/brokers/test_alpaca.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04"
+    },
+    {
+      "task": "P4-07",
+      "ran_at": "2026-12-25T10:05:02Z",
+      "command": "uv run pytest tests/execution/brokers/test_ccxt.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04"
+    },
+    {
+      "task": "P4-08",
+      "ran_at": "2026-12-25T10:05:04Z",
+      "command": "uv run pytest tests/execution/brokers/test_ibkr_stub.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04"
+    },
+    {
+      "task": "P4-09",
+      "ran_at": "2026-12-25T10:05:06Z",
+      "command": "uv run pytest tests/execution/test_kill_switch.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04, P4-05"
+    },
+    {
+      "task": "P4-10",
+      "ran_at": "2026-12-25T10:05:08Z",
+      "command": "uv run pytest tests/execution/test_firewall.py -q && uv run lint-imports",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-03, P4-09"
+    },
+    {
+      "task": "P4-11",
+      "ran_at": "2026-12-25T10:05:13Z",
+      "command": "uv run pytest tests/execution/test_audit_coverage.py -q",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-04, P4-09"
+    },
+    {
+      "task": "P4-12",
+      "ran_at": "2026-12-25T10:05:16Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase4.md",
+      "exit_code": 0,
+      "note": "exit 0 but not flipped: dependencies not passing yet: P4-01, P4-02, P4-03, P4-04, P4-05, P4-06, P4-07, P4-08, P4-09, P4-10, P4-11"
+    },
+    {
+      "task": "P3-02",
+      "ran_at": "2026-12-25T10:13:31Z",
+      "command": "uv run pytest tests/quant/strategies -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-04",
+      "ran_at": "2026-12-25T10:13:34Z",
+      "command": "uv run pytest tests/quant/test_backtest_engine.py tests/quant/test_accounting_invariants.py -q && uv run pytest tests/quant/test_throughput.py -q -m slow",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-06",
+      "ran_at": "2026-12-25T10:13:39Z",
+      "command": "uv run pytest tests/quant/audit/test_lookahead.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-07",
+      "ran_at": "2026-12-25T10:15:33Z",
+      "command": "uv run pytest tests/quant/ml -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-11",
+      "ran_at": "2026-12-25T10:15:43Z",
+      "command": "uv run pytest tests/quant/audit/test_certification.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-13",
+      "ran_at": "2026-12-25T10:17:55Z",
+      "command": "uv run pytest tests/quant/test_runner.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P3-14",
+      "ran_at": "2026-12-25T10:18:00Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase3.md",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-01",
+      "ran_at": "2026-12-25T10:18:00Z",
+      "command": "uv run pytest tests/execution/test_mode_gate.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-02",
+      "ran_at": "2026-12-25T10:18:09Z",
+      "command": "uv run pytest tests/execution/test_risk_rules.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-03",
+      "ran_at": "2026-12-25T10:18:11Z",
+      "command": "uv run pytest tests/execution/test_hitl.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-04",
+      "ran_at": "2026-12-25T10:18:14Z",
+      "command": "uv run pytest tests/execution/test_oms.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-05",
+      "ran_at": "2026-12-25T10:18:18Z",
+      "command": "uv run pytest tests/execution/brokers/test_simulated.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-06",
+      "ran_at": "2026-12-25T10:18:26Z",
+      "command": "uv run pytest tests/execution/brokers/test_alpaca.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-07",
+      "ran_at": "2026-12-25T10:18:29Z",
+      "command": "uv run pytest tests/execution/brokers/test_ccxt.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-08",
+      "ran_at": "2026-12-25T10:18:32Z",
+      "command": "uv run pytest tests/execution/brokers/test_ibkr_stub.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-09",
+      "ran_at": "2026-12-25T10:18:34Z",
+      "command": "uv run pytest tests/execution/test_kill_switch.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-10",
+      "ran_at": "2026-12-25T10:18:37Z",
+      "command": "uv run pytest tests/execution/test_firewall.py -q && uv run lint-imports",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-11",
+      "ran_at": "2026-12-25T10:18:42Z",
+      "command": "uv run pytest tests/execution/test_audit_coverage.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P4-12",
+      "ran_at": "2026-12-25T10:18:45Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase4.md",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-01",
+      "ran_at": "2026-12-25T10:31:13Z",
+      "command": "uv run pytest tests/app/test_cli.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-02",
+      "ran_at": "2026-12-25T10:31:26Z",
+      "command": "uv run pytest tests/app/test_api.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-03",
+      "ran_at": "2026-12-25T10:31:31Z",
+      "command": "uv run pytest tests/app/test_dashboard_static.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-04",
+      "ran_at": "2026-12-25T10:31:34Z",
+      "command": "uv run pytest tests/app/test_journal.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-05",
+      "ran_at": "2026-12-25T10:31:36Z",
+      "command": "uv run quantradar demo --offline --out /tmp/qr-demo && uv run pytest tests/e2e/test_demo_pipeline.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-06",
+      "ran_at": "2026-12-25T10:32:52Z",
+      "command": "docker compose -f docker/docker-compose.yml config -q && uv run pytest tests/test_docker_files.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-07",
+      "ran_at": "2026-12-25T10:32:53Z",
+      "command": "uv run pytest tests/test_docs.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-01",
+      "ran_at": "2026-12-25T10:38:02Z",
+      "command": "uv run pytest tests/app/test_cli.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-03",
+      "ran_at": "2026-12-25T10:38:17Z",
+      "command": "uv run pytest tests/app/test_dashboard_static.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-04",
+      "ran_at": "2026-12-25T10:38:20Z",
+      "command": "uv run pytest tests/app/test_journal.py -q",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-08",
+      "ran_at": "2026-12-25T10:38:21Z",
+      "command": "uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run lint-imports && uv run pytest -q --cov=quantradar.core --cov=quantradar.execution --cov-fail-under=85",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-09",
+      "ran_at": "2026-12-25T11:03:09Z",
+      "command": "test ! -d legacy && uv run pytest tests/test_repo_hygiene.py -q -k legacy",
+      "exit_code": 0
+    },
+    {
+      "task": "P5-10",
+      "ran_at": "2026-12-25T11:03:09Z",
+      "command": "grep -q '^VERDICT: APPROVE' .agent/reviews/phase5-final.md && python3 -I .agent/validate_ledger.py --require-all-pass",
+      "exit_code": 0
+    }
+  ]
+}

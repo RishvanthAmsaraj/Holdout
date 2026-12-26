@@ -1,0 +1,20 @@
+repos:
+  - repo: local
+    hooks:
+      - id: scan-secrets
+        name: scan for credentials
+        entry: python scripts/scan_secrets.py
+        language: system
+        pass_filenames: true
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+        # never rewrite a guardrail in place (a human changes those, Phase 1 review R6-05)
+        exclude: ^(\.claude/|tests/__init__\.py$|tests/_netguard\.py$|tools/pytest-qr-netguard/|scripts/check_guardrails\.py$|\.agent/guardrail-proposals/)
+      - id: import-contracts
+        name: import contracts
+        entry: uv run lint-imports
+        language: system
+        pass_filenames: false

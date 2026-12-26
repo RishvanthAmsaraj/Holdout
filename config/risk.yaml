@@ -1,0 +1,35 @@
+# Pre-trade risk limits (SPEC 4.4, "Default risk rules"). These are the built-in defaults
+# (RiskLimitsSettings()); this file documents every one of them in the shape a config file takes, so it is
+# itself a valid config: `quantradar --config config/risk.yaml ...`, or copy the `execution.risk` block into
+# your own config file. Nothing reads it implicitly.
+#
+# Ratios are of equity at the snapshot. A hard rule rejects the order; a soft one (marked "soft") sends it to
+# a human with a ContextBundle. A human's approval satisfies soft rules only. An order that only brings a position closer
+# to flat is never stopped by a limit on size, exposure, volume or repeats, by a lockout or by the drawdown breaker.
+execution:
+  risk:
+    max_order_notional_pct: 0.05        # one order's notional / equity
+    max_position_weight: 0.20           # the position after the order / equity
+    max_gross_exposure: 1.00            # sum of |position notional| / equity (1.0 = no leverage)
+    max_net_exposure: 1.00              # |sum of position notional| / equity
+    max_sector_weight: 0.40             # per sector (`sectors` below, or the market snapshot's)
+    max_crypto_weight: 0.25             # all crypto positions together
+    max_open_positions: 20              # soft
+    daily_loss_limit_pct: 0.02          # from start-of-day equity; then reduce-only for the rest of the session
+    rolling_drawdown_pct: 0.10          # from the high-water mark; engages the kill switch
+    strategy_orders_per_min: 30
+    agent_orders_per_min: 5
+    agent_orders_per_day: 20
+    reject_lockout_after: 3             # consecutive rejects of one origin ...
+    reject_lockout_s: 900               # ... lock that origin out for this long
+    duplicate_window_s: 60              # the same intent hash again within this window is refused
+    collar_bps: 50.0                    # a limit/stop price within max(collar_bps, collar_atr_mult x ATR) ...
+    collar_atr_mult: 1.0                # ... of a fresh reference price
+    quote_max_age_s: 60                 # a reference quote older than this is not fresh
+    mark_max_age_s: 900                 # a position valued at an older price than this leaves the book unknown
+    market_order_max_notional_pct: 0.02
+    max_adv_participation: 0.01         # soft: order size / 20-day average daily volume
+    allow_shorting: false
+    symbol_allowlist: null              # null: every symbol; a list: only these
+    symbol_denylist: []
+    sectors: {}                         # symbol -> sector, e.g. {NVDA: semis, AMD: semis}

@@ -1,0 +1,41 @@
+# Example configuration. Precedence: defaults < this file < QR_* environment variables < CLI flags.
+# Secrets belong in the environment (see config/env.example), never in this file.
+data_dir: data
+
+data:
+  price_source: ""        # whose daily prices to compute on where several vendors' are stored: yahoo | stooq
+
+execution:
+  mode: SHADOW            # BACKTEST | SHADOW | PAPER | LIVE (LIVE also needs ALLOW_LIVE_TRADING=true)
+  confirm_required: false # true: every order needs human approval
+  kill_switch_flatten: false
+  risk:
+    max_order_notional_pct: 0.05
+    max_position_weight: 0.20
+    daily_loss_limit_pct: 0.02
+    rolling_drawdown_pct: 0.10
+    allow_shorting: false
+  ccxt_exchange: kraken   # for coins
+  ccxt_quote: USD         # what they are traded against: USD | USDT | USDC
+  ccxt_account: ""        # after replacing the account's API key: the name it had before (a step prints it)
+
+radar:
+  synthesizer: rules      # rules (deterministic, no LLM) | llm
+  alert_conviction: 0.6
+  digest_hour: 9
+  digest_timezone: America/New_York
+  crypto: [BTC, ETH, SOL, XRP, DOGE]
+  equities: [NVDA, AVGO, TSM, AMD, VRT, SMCI, PLTR, LMT, RTX, SPY, QQQ]
+  llm:
+    provider: openai_compat
+    base_url: http://127.0.0.1:11434/v1   # e.g. a local Ollama; DeepSeek/Luminal, vLLM and Gemini also work
+    model: llama3.1
+  sinks:
+    jsonl_compat: false   # set true only while migrating a consumer of the legacy alerts_queue.txt
+  mcp:
+    allow_writes: false
+    allow_proposals: false  # agents may propose orders; each still needs your approval (`quantradar approvals list`)
+
+certification:
+  dsr_pass_at: 0.95
+  pbo_pass_at: 0.20

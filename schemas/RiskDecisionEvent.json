@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "ContextBundle": {
+      "additionalProperties": false,
+      "description": "Everything a human needs to approve or reject an order that tripped a soft limit.",
+      "properties": {
+        "current_exposure": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Current Exposure",
+          "type": "object"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "proposed_order": {
+          "additionalProperties": true,
+          "title": "Proposed Order",
+          "type": "object"
+        },
+        "radar_sentiment_summary": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Radar Sentiment Summary",
+          "type": "array"
+        },
+        "regime": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regime"
+        },
+        "tripped_rules": {
+          "items": {
+            "$ref": "#/$defs/RuleResult"
+          },
+          "title": "Tripped Rules",
+          "type": "array"
+        },
+        "worst_case_basis": {
+          "default": "",
+          "title": "Worst Case Basis",
+          "type": "string"
+        },
+        "worst_case_loss_estimate": {
+          "title": "Worst Case Loss Estimate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "proposed_order",
+        "tripped_rules",
+        "current_exposure",
+        "worst_case_loss_estimate",
+        "expires_at"
+      ],
+      "title": "ContextBundle",
+      "type": "object"
+    },
+    "Decision": {
+      "enum": [
+        "APPROVE",
+        "REJECT",
+        "REQUIRE_CONFIRMATION"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "properties": {
+        "hard": {
+          "default": true,
+          "title": "Hard",
+          "type": "boolean"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        },
+        "message": {
+          "default": "",
+          "title": "Message",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "rule",
+        "passed"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "approved_order_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved Order Id"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Causation Id"
+    },
+    "context_bundle": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContextBundle"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "RiskDecisionEvent",
+      "default": "RiskDecisionEvent",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "intent_id": {
+      "title": "Intent Id",
+      "type": "string"
+    },
+    "rule_results": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Rule Results",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_event": {
+      "format": "date-time",
+      "title": "Ts Event",
+      "type": "string"
+    },
+    "ts_ingest": {
+      "format": "date-time",
+      "title": "Ts Ingest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts_event",
+    "source",
+    "intent_id",
+    "decision",
+    "rule_results"
+  ],
+  "title": "RiskDecisionEvent",
+  "type": "object"
+}

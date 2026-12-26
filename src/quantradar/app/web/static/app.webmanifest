@@ -1,0 +1,14 @@
+{
+  "name": "Holdout",
+  "short_name": "Holdout",
+  "description": "A trading desk that judges strategies on data they have not seen.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
+  "icons": [
+    { "src": "img/mark.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/mark.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}
