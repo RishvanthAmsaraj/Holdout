@@ -1,0 +1,107 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    env:
+      # Everything uv makes lives under /opt/qrtest, for the throwaway user the steps run as (see Install): the
+      # environment, uv itself and its cache (setup-uv leaves a set UV_CACHE_DIR alone), and any Python uv downloads.
+      # UV_PYTHON: without it uv follows .python-version (3.12) and the 3.13 leg silently tests 3.12.
+      UV_PYTHON: ${{ matrix.python }}
+      UV_PROJECT_ENVIRONMENT: /opt/qrtest/venv
+      UV_CACHE_DIR: /opt/qrtest/cache
+      UV_PYTHON_INSTALL_DIR: /opt/qrtest/python
+      # Never read the change's uv configuration (uv.toml, [tool.uv]): an index, a mirror for a Python to download
+      # and run, build settings. The lock alone says what is installed.
+      UV_NO_CONFIG: "1"
+      # Every step after Install runs through this (scripts/ci_offline.sh says how it holds): offline, as qrtest,
+      # with every file of the runner read-only and nothing left behind, not even for the next step. sudo passes on
+      # only the variables named here.
+      SANDBOX: >-
+        /usr/bin/sudo --preserve-env=UV_PYTHON,UV_PROJECT_ENVIRONMENT,UV_CACHE_DIR,UV_PYTHON_INSTALL_DIR,UV_NO_CONFIG,BASE_REF,GUARDRAIL_ARGS
+        /bin/sh scripts/ci_offline.sh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the guardrail check compares with the target branch (a change may not delete the manifest)
+          persist-credentials: false # no token left in .git/config for anything after this step
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32" # pinned here, not read from the change's files
+          enable-cache: false # nothing restored from, or saved for, another run
+      # The only online step, and nothing of the change runs in it: only locked wheels are installed (--no-build
+      # refuses any source distribution), the project and the test guard are left out (building them would run the
+      # change's build configuration: Phase 1 review R9-02), and the change's uv configuration is ignored. The last
+      # line makes a crash in a step run no program of the runner's as root outside the sandbox (R10-01).
+      - name: Install (online; locked wheels only, nothing of the change runs)
+        run: |
+          sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin qrtest
+          sudo install -d -o "$USER" -m 0755 /opt/qrtest
+          uv sync --locked --no-build --no-install-project --no-install-local --extra all
+          install -D -m 0755 "$(command -v uv)" /opt/qrtest/bin/uv
+          sudo chown -R qrtest:qrtest /opt/qrtest
+          sudo sysctl -q -w kernel.core_pattern=core
+
+      # ------------------------------------------------------------------ checks that run none of the change's code
+      # They read the change. What they run is locked third-party code and the scripts/ below, which are code-owned
+      # with their configuration (.github/CODEOWNERS), so a change confined to the ordinary code (src/, tests/, ...)
+      # cannot decide their result (R10-02). A pull request's own run still executes the workflow and the scripts the
+      # pull request carries: CI holds for what lands, under branch protection (SECURITY.md).
+      #
+      # The guardrail check compares with the branch the change lands on: a pull request's base; on a push, the
+      # default branch, or what the default branch was before a push to it. So a change cannot drop a manifest the
+      # target has (R7-04, R8-10). Once a human commits .claude/guardrails.sha256, add --require-manifest to
+      # GUARDRAIL_ARGS in that same commit.
+      - name: Guardrail files match their human-approved hashes (and no bytecode stands in for them)
+        env:
+          BASE_REF: >-
+            ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref)
+            || (github.ref_name != github.event.repository.default_branch
+                && format('origin/{0}', github.event.repository.default_branch))
+            || github.event.before }}
+          GUARDRAIL_ARGS: ""
+        run: >-
+          $SANDBOX qrtest
+          sh -eu -c 'case "${BASE_REF:-}" in ""|0000000000000000000000000000000000000000)
+          exec /usr/bin/python3 -I -S scripts/check_guardrails.py ${GUARDRAIL_ARGS:-} ;;
+          *) exec /usr/bin/python3 -I -S scripts/check_guardrails.py --base-ref "$BASE_REF" ${GUARDRAIL_ARGS:-} ;; esac'
+      - name: Secret scan
+        run: $SANDBOX qrtest /usr/bin/python3 -I -S scripts/scan_secrets.py --all
+      - name: Import contracts (plane boundaries and the order firewall)
+        run: $SANDBOX qrtest python -I scripts/check_contracts.py --fresh
+      # --config and --no-respect-gitignore: a ruff.toml or a .gitignore in a subdirectory changes nothing here.
+      - name: Lint
+        run: >-
+          $SANDBOX qrtest
+          sh -eu -c 'ruff check --config pyproject.toml --no-respect-gitignore .
+          && ruff format --config pyproject.toml --no-respect-gitignore --check .'
+      - name: Types
+        run: $SANDBOX qrtest mypy src tools/pytest-qr-netguard/src
+      - name: Interpreter is the matrix version
+        run: >-
+          $SANDBOX qrtest
+          python -I -c "import sys; v = '.'.join(map(str, sys.version_info[:2])); assert v == '${{ matrix.python }}', v"
+
+      # ------------------------------------------------------------------ checks that run the change's own code
+      # Their result is as honest as the change is; the sandbox keeps it from being anyone else's problem. --project
+      # installs the project and the test guard first, offline, in a layer of the step's own. In-process,
+      # tests/__init__.py and the qr_netguard pytest plugin also guard sockets, DNS and subprocesses: that layer stops
+      # accidents and says what went wrong, the sandbox is what holds.
+      - name: Ledger is consistent
+        run: $SANDBOX qrtest /usr/bin/python3 -I -S .agent/validate_ledger.py
+      - name: Event schemas
+        run: $SANDBOX --project qrtest python -m quantradar.core.events --check-schemas schemas/
+      - name: Tests
+        run: $SANDBOX --project qrtest pytest -c pyproject.toml --cov=quantradar --cov-report=term-missing:skip-covered
+      - name: Wheel builds
+        run: >-
+          $SANDBOX --project qrtest
+          uv build --offline --no-build-isolation --python /opt/qrtest/venv/bin/python --wheel --out-dir /tmp/dist
