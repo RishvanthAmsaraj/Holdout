@@ -7,6 +7,7 @@ data on boot (the legacy radar wiped its fingerprint cache on every start).
 from __future__ import annotations
 
 import sqlite3
+import time
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -43,7 +44,17 @@ def connect(
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, timeout=timeout_s)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    # Switching the journal mode needs an exclusive lock SQLite does not wait for, so several processes
+    # opening a fresh database at once can lose that race with "database is locked" (R1-22). Retry it
+    # briefly; after the switch, the busy timeout set on connect covers every later wait.
+    for attempt in range(1, 21):
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            break
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc).lower() or attempt == 20:
+                raise
+            time.sleep(0.05 * attempt)
     conn.execute(f"PRAGMA busy_timeout={int(timeout_s * 1000)}")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute(f"PRAGMA synchronous={synchronous}")
