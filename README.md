@@ -1,4 +1,7 @@
-<img src="docs/img/wordmark.svg" alt="Holdout" width="220">
+<img src="https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/wordmark.svg" alt="Holdout" width="220">
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/RishvanthAmsaraj/Holdout/actions/workflows/ci.yml/badge.svg)](https://github.com/RishvanthAmsaraj/Holdout/actions/workflows/ci.yml)
 
 An open-source quant desk you host yourself: a market radar, a backtester that is hard to fool, and an order path with
 one risk gate in it.
@@ -7,14 +10,14 @@ In quant research, the holdout is the data you keep back so that a strategy cann
 platform: **nothing trades until it has worked on data it was never shown, and every order passes the same gate**,
 whether a strategy, a person or an AI agent asked for it.
 
-![The Lab: a backtest whose last quarter is covered by a pane of glass, with the knobs of the strategy beside it](docs/img/lab.jpg)
+![The Lab: a backtest whose last quarter is covered by a pane of glass, with the knobs of the strategy beside it](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/lab.jpg)
 
 ## Try it
 
 No account, no key, no money. You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or later.
 
 ```sh
-git clone https://github.com/RishvanthAmsaraj/quantradar && cd quantradar
+git clone https://github.com/RishvanthAmsaraj/Holdout && cd Holdout
 uv sync --extra all
 uv run quantradar demo --offline --out demo-data
 uv run quantradar app serve --data-dir demo-data
@@ -26,9 +29,21 @@ refused, and an audit chain.
 
 The project was called QuantRadar until December 2026. The package and the command still are.
 
+## See it
+
+All of this is the demo above: synthetic prices, shadow orders, one strategy that failed its certification, as it should.
+
+| Home: the desk at a glance | The Lab: the last 152 days stay behind glass | The book: every order and every rule it met |
+|---|---|---|
+| ![Home](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/home.jpg) | ![Lab](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/lab.jpg) | ![Orders](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/book.jpg) |
+
+| The radar: signals with where each came from | The journal: every round trip in context | Limits: how near each boundary is |
+|---|---|---|
+| ![Radar](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/radar.jpg) | ![Journal](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/journal.jpg) | ![Settings](https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/screenshots/settings.jpg) |
+
 ## What it does
 
-<img src="docs/img/phone.jpg" alt="The same desk on a phone: what the book is worth, what needs you, how near the limits are" width="240" align="right">
+<img src="https://raw.githubusercontent.com/RishvanthAmsaraj/Holdout/main/docs/img/phone.jpg" alt="The same desk on a phone: what the book is worth, what needs you, how near the limits are" width="240" align="right">
 
 **Radar.** Eighteen collectors read prices, filings, news, congressional trades and prediction markets. A rule-based or
 an LLM synthesizer writes down ideas with where each came from. Agents can read them over MCP. Text from the internet is

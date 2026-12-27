@@ -4,6 +4,7 @@
 secrets/
 # runtime data (never commit databases, WAL files or alert queues)
 data/
+demo-data/
 *.db
 *.db-wal
 *.db-shm
